@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>프리셋 워크스테이션</title>
+<style>
+:root{--bg:#14161b;--panel:#1c1f26;--line:#2c313c;--txt:#e6e8ee;--mut:#8b93a3;--acc:#7c9cff;--ok:#5ad19a;--bad:#ff7a7a;--warn:#ffc15a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 system-ui,"Malgun Gothic",sans-serif}
+header{position:sticky;top:0;z-index:5;background:#101216;border-bottom:1px solid var(--line)}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 14px}
+.top h1{font-size:15px;margin:0 8px 0 0}
+nav{display:flex;gap:2px;padding:0 14px;overflow-x:auto}
+nav a{padding:9px 16px;cursor:pointer;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap;user-select:none}
+nav a.on{color:var(--txt);border-bottom-color:var(--acc);font-weight:600}
+nav a .n{background:#2b3140;border-radius:9px;padding:0 6px;font-size:11px;margin-left:5px;color:var(--txt)}
+button{background:#262b36;color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer;font:inherit}
+button:hover{border-color:var(--acc)}button.pri{background:var(--acc);color:#0b0e16;border-color:var(--acc);font-weight:600}
+button.dng{border-color:#5a2a2a;color:var(--bad)}button.sm{padding:2px 7px;font-size:12px}
+input[type=text],input[type=number],select,textarea{background:#12151a;color:var(--txt);border:1px solid var(--line);border-radius:5px;padding:4px 7px;font:inherit}
+textarea{width:100%;min-height:46px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--bad);margin-right:5px}.dot.on{background:var(--ok)}
+.page{display:none;padding:14px}.page.on{display:block}
+.two{display:grid;grid-template-columns:minmax(360px,560px) 1fr;gap:14px}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.card h2{font-size:13px;margin:0 0 8px;color:var(--mut);font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:3px 10px;border:1px solid var(--line);border-radius:14px;cursor:pointer;user-select:none}
+.chip.on{background:var(--acc);color:#0b0e16;border-color:var(--acc)}
+details.sec{border-top:1px solid var(--line);padding:6px 0}
+details.sec>summary{cursor:pointer;display:flex;gap:8px;align-items:center;list-style:none}
+details.sec>summary::-webkit-details-marker{display:none}
+.cnt{color:var(--mut);font-size:12px}.cnt b{color:var(--acc)}
+.list{max-height:300px;overflow:auto;margin-top:6px;border:1px solid var(--line);border-radius:6px;padding:4px}
+.it{display:flex;gap:6px;align-items:center;padding:2px 4px;border-radius:4px}
+.it:hover{background:#232834}.it label{flex:1;cursor:pointer;display:flex;gap:6px;align-items:center;min-width:0}
+.it span.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{font-size:10px;padding:0 5px;border-radius:8px;background:#2b3140;color:var(--mut)}.badge.adult{background:#4a2630;color:#ffb3c0}
+.badge.v-keep{background:#184230;color:#6ef0b4}.badge.v-fix{background:#4a3914;color:#ffd175}.badge.v-hold{background:#2d3342;color:#b8c0d4}.badge.v-drop{background:#4a1f24;color:#ff8f8f}
+.badge.v-style{background:#382352;color:#d6a8ff}.badge.v-trigger{background:#163d4a;color:#7ce2ff}
+.str{width:54px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:5px 0}
+.sum{font-size:15px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
+.th{position:relative;border:2px solid transparent;border-radius:8px;overflow:hidden;background:#0d0f13;cursor:pointer}
+.th.sel{border-color:var(--acc)}.th img{width:100%;display:block;aspect-ratio:832/1216;object-fit:cover}
+.th input{position:absolute;top:6px;left:6px;width:18px;height:18px;z-index:2}
+.th .vtag{position:absolute;top:6px;right:6px;font-size:11px;font-weight:600;padding:1px 6px;border-radius:8px;z-index:2}
+.th .cap{position:absolute;bottom:0;left:0;right:0;font-size:11px;padding:3px 6px;background:linear-gradient(transparent,#000d 35%,#000e)}
+.th .cap .c1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th .cap .c2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ffd98a;font-size:10.5px;margin-top:1px}
+.q{font-size:12px;border-bottom:1px solid var(--line);padding:3px 0;display:flex;gap:8px}.q .s{width:54px}
+.st-queued{color:var(--mut)}.st-running{color:var(--warn)}.st-done{color:var(--ok)}.st-error{color:var(--bad)}
+.setrow{display:flex;gap:8px;align-items:flex-start;padding:7px 4px;border-bottom:1px solid var(--line)}
+.setrow .b{flex:1}.setrow .nm{font-weight:600}.setrow .ds{color:var(--mut);font-size:12px}
+#modal{position:fixed;inset:0;background:#000e;display:none;z-index:20;padding:16px;overflow:auto}
+#modal .box{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(280px,460px) 1fr;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+@media(max-width:860px){#modal .box{grid-template-columns:1fr}}
+#modal img{width:100%;border-radius:8px;display:block}#modal pre{white-space:pre-wrap;font-size:11.5px;color:var(--mut);background:#11141a;padding:8px;border-radius:6px;max-height:220px;overflow:auto}
+.vbtn{padding:6px 11px;border-radius:7px;font-weight:600}
+.vbtn.on-keep{background:#1d5a3e;border-color:#5ad19a;color:#9ff7cd}
+.vbtn.on-fix{background:#5c4414;border-color:#ffc15a;color:#ffe2a6}
+.vbtn.on-hold{background:#343b4d;border-color:#8b93a3;color:#e6e8ee}
+.vbtn.on-drop{background:#5c2026;border-color:#ff7a7a;color:#ffb8b8}
+.vbtn.on-style{background:#462869;border-color:#c084fc;color:#ebd4ff}
+.vbtn.on-trigger{background:#184959;border-color:#56ccf2;color:#bdf0ff}
+.tchip{font-size:12px;padding:2px 8px;border:1px solid var(--line);border-radius:12px;cursor:pointer;user-select:none;color:var(--mut)}
+.tchip.on{background:#2d3a59;border-color:var(--acc);color:#fff}
+.etapill{font-size:12px;padding:3px 10px;border-radius:12px;background:#1d2536;border:1px solid #354463;color:#cfe0ff;display:none;align-items:center;gap:8px}
+.pbar{height:7px;background:#11141a;border-radius:5px;overflow:hidden;border:1px solid var(--line);margin:6px 0}
+.pbar>i{display:block;height:100%;background:linear-gradient(90deg,#5b8cff,#5ad19a);width:0%;transition:width .4s}
+.note{color:var(--mut);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>🎛 프리셋 워크스테이션</h1>
+    <span><span id="cdot" class="dot"></span><span id="ctxt">ComfyUI 꺼짐</span></span>
+    <button id="cstart" class="sm">켜기</button><button id="cstop" class="sm">끄기</button>
+    <span id="hetabox" class="etapill"></span>
+    <label style="margin-left:auto"><input type="checkbox" id="adult"> 성인 모드</label>
+    <button id="quit" class="sm dng">이 화면 종료</button>
+  </div>
+  <nav>
+    <a data-p="build" class="on">① 항목 시험</a>
+    <a data-p="sets">② 세트<span class="n" id="n_sets">0</span></a>
+    <a data-p="apply">③ 캐릭터 적용</a>
+    <a data-p="queue">④ 큐<span class="n" id="n_q">0</span></a>
+    <a data-p="gallery">⑤ 갤러리</a>
+    <a data-p="auto">⑥ 자동 실행</a>
+  </nav>
+</header>
+
+<!-- ① 항목 시험: 캐릭터 없이 중립 인물로 항목을 시험하고, 마음에 드는 조합을 세트로 저장 -->
+<div class="page on" id="p_build"><div class="two">
+  <section>
+    <div class="card">
+      <h2>항목 고르기 <span><button class="sm" id="all_open">모두 펼치기</button> <button class="sm" id="all_clear">전부 해제</button></span></h2>
+      <div class="note">캐릭터 없이 <b>중립 인물</b>로 시험해요. 칸마다 여러 개 체크 가능. 안 고른 칸은 기본값(본체 Turbo, 서서 손 허리, 은은한 미소, 스튜디오, 의상 없음 지정)을 써요.</div>
+      <div id="secs"></div>
+    </div>
+  </section>
+  <section>
+    <div class="card">
+      <h2>생성 방식</h2>
+      <div class="row"><label>조합 <select id="mode"><option value="product">곱하기 (고른 것 전부 섞기)</option><option value="each">하나씩 (항목마다 1장, 나머지 기본값)</option></select></label></div>
+      <div class="row"><label>조합당 시드 수 <input type="number" id="seeds" value="1" min="1" max="20" style="width:60px"></label>
+        <label>시작 시드 <input type="number" id="seedbase" value="1000" style="width:90px"></label><button class="sm" id="rnd">랜덤</button></div>
+      <div class="row"><label>크기 <select id="size"><option value="832x1216">832×1216 (전신 세로)</option><option value="1024x1024">1024×1024</option><option value="1216x832">1216×832 (가로)</option><option value="640x800">640×800 (얼굴)</option></select></label>
+        <label>한도 <input type="number" id="max" value="60" min="1" style="width:60px">장</label></div>
+      <div class="note">추가 프롬프트</div><textarea id="xp" placeholder="모든 장에 덧붙일 문구 (선택)"></textarea>
+      <div class="note">추가 네거티브</div><textarea id="xn" placeholder="모든 장에 덧붙일 네거티브 (선택)"></textarea>
+    </div>
+    <div class="card">
+      <div class="sum" id="sum">0장</div><div class="note" id="eta"></div>
+      <div class="row"><button class="pri" id="go">중립 인물로 시험 생성</button><span class="note" id="msg"></span></div>
+      <div class="row"><input type="text" id="setname" placeholder="세트 이름 (예: 오락실 + 데님)" style="flex:1"><button id="saveset">이 선택을 세트로 저장</button></div>
+      <div class="note">세트 = 지금 체크한 칸·강도·생성 방식·추가 문구를 통째로 저장. ③에서 캐릭터에 입혀요.</div>
+    </div>
+  </section>
+</div></div>
+
+<!-- ② 세트 -->
+<div class="page" id="p_sets">
+  <div class="card"><h2>저장된 세트 <span><button class="sm" id="s_all">전체 선택</button> <button class="sm" id="s_none">해제</button> <button class="sm dng" id="s_del">선택 삭제</button></span></h2>
+    <div class="note">체크한 세트를 ③ 캐릭터 적용에서 캐릭터에 입히거나, 여기서 바로 중립 인물로 다시 시험할 수 있어요.</div>
+    <div id="setlist"></div>
+    <div class="row"><button id="s_test">선택 세트 중립 인물로 생성</button><button class="pri" id="s_next">선택 세트 → ③ 캐릭터 적용</button></div>
+  </div>
+</div>
+
+<!-- ③ 캐릭터 적용 -->
+<div class="page" id="p_apply"><div class="two">
+  <section>
+    <div class="card"><h2>캐릭터 <span><button class="sm" id="c_all">전체</button> <button class="sm" id="c_none">해제</button></span></h2><div class="chips" id="chars"></div>
+      <div class="note">세트가 얼굴을 바꾸지 않도록, 캐릭터의 얼굴·체형 묘사는 고정되고 세트의 의상·배경·포즈·스타일이 얹혀요. (*는 프리셋용 얼굴 묘사가 없는 옛 설정)</div></div>
+    <div class="card"><h2>적용할 세트 <span><button class="sm" id="a_pick">② 에서 고르기</button></span></h2><div id="aset" class="note">② 에서 세트를 체크하고 넘어오세요.</div></div>
+  </section>
+  <section>
+    <div class="card"><h2>생성 설정</h2>
+      <div class="row"><label>조합당 시드 수 <input type="number" id="aseeds" value="1" min="1" max="20" style="width:60px"></label>
+        <label>시작 시드 <input type="number" id="aseedbase" value="2000" style="width:90px"></label>
+        <label>한도 <input type="number" id="amax" value="60" style="width:60px">장</label></div>
+      <div class="sum" id="asum">0장</div><div class="note" id="aeta"></div>
+      <div class="row"><button class="pri" id="ago">적용해서 큐에 추가</button><span class="note" id="amsg"></span></div>
+    </div>
+  </section>
+</div></div>
+
+<!-- ④ 큐 -->
+<div class="page" id="p_queue"><div class="card">
+  <h2>진행 현황 <span><label class="note" style="margin-right:8px"><input type="checkbox" id="skipold" checked> 포즈 재도전 끝나면 옛 캐릭터(18장) 자동 취소</label><button class="sm dng" id="qclear">대기 취소</button></span></h2>
+  <div id="qeta" class="sum" style="margin-bottom:2px"></div>
+  <div id="qsub" class="note"></div>
+  <div class="pbar" id="qpwrap" style="display:none"><i id="qpbar"></i></div>
+  <div id="qcount" class="note" style="margin-bottom:6px"></div>
+  <div id="qlist"></div>
+</div></div>
+
+<!-- ⑤ 갤러리 -->
+<div class="page" id="p_gallery">
+  <div class="card">
+    <h2>검수 · 한줄평 · 필터 <span class="note">사진 클릭 → 판정(단축키 1~4) · 원인 태그 · 한줄평 입력 · 방향키(←/→)로 넘기기</span></h2>
+    <div class="row"><span class="note" style="width:52px">인물</span><div class="chips" id="gchars"></div></div>
+    <div class="row"><span class="note" style="width:52px">분류</span><div class="chips" id="gvchips"></div></div>
+    <div class="row"><span class="note" style="width:52px">종류</span><div class="chips" id="gkchips"></div>
+      <input type="text" id="gq" placeholder="항목명 · LoRA · 한줄평 검색…" style="margin-left:auto;min-width:210px"></div>
+    <div class="row">
+      <button class="sm" id="g_all">전체 선택</button><button class="sm" id="g_none">선택 해제</button>
+      <span class="note">| 일괄 판정:</span>
+      <button class="sm" data-bv="keep">★ 채택</button>
+      <button class="sm" data-bv="fix">🔧 보정·재시도</button>
+      <button class="sm" data-bv="style">🎨 화풍카테고리</button>
+      <button class="sm" data-bv="trigger">🏷 트리거검수</button>
+      <button class="sm" data-bv="hold">⏸ 보류</button>
+      <button class="sm" data-bv="drop">❌ 탈락</button>
+      <button class="sm pri" id="g_restore" style="display:none">선택 복구(갤러리로)</button>
+      <button class="sm dng" id="g_del">선택 삭제(휴지통)</button>
+      <span class="note" id="gsel"></span>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- ⑥ 자동 실행: 하루 종일 돌릴 계획을 버튼 하나로 -->
+<div class="page" id="p_auto"><div class="card">
+  <h2>자동 실행 계획 <span class="note">체크한 단계를 순서대로 전부 큐에 넣고 ComfyUI까지 알아서 켜요</span></h2>
+  <div id="plan"></div>
+  <div class="row"><label><input type="checkbox" id="autostop" checked> 끝나면 ComfyUI 끄기</label></div>
+  <div class="sum" id="plansum">0장</div><div class="note" id="planeta"></div>
+  <div class="row"><button class="pri" id="planrun">선택한 계획 전부 실행</button><span class="note" id="planmsg"></span></div>
+  <div class="note">성인 단계는 위의 '성인 모드'를 켰을 때만 보이고, 기본은 체크 해제예요. 직접 체크해야 돌아가요. 도중에 멈추려면 ④ 큐의 '대기 취소'.</div>
+</div></div>
+
+<div id="modal" onclick="closeModal()">
+  <div class="box" onclick="event.stopPropagation()">
+    <div>
+      <img id="mimg">
+      <div class="row" style="justify-content:space-between;margin-top:8px">
+        <button id="mprev">◀ 이전 (←)</button>
+        <span class="note" id="midx"></span>
+        <button id="mnext">다음 (→) ▶</button>
+      </div>
+    </div>
+    <div>
+      <div class="row" style="justify-content:space-between;margin-top:0">
+        <b id="mtitle" style="font-size:15px"></b>
+        <button class="sm" onclick="closeModal()">닫기 (Esc)</button>
+      </div>
+      <div class="note" id="msub" style="margin-bottom:10px"></div>
+
+      <div class="card" style="background:#151820;margin-bottom:10px">
+        <h2>1. 판정 분류 <span class="note">단축키 1~6 (누르면 즉시 저장)</span></h2>
+        <div class="row">
+          <button class="vbtn" data-v="keep">[1] ★ 채택(합격)</button>
+          <button class="vbtn" data-v="fix">[2] 🔧 보정·재시도</button>
+          <button class="vbtn" data-v="hold">[3] ⏸ 보류</button>
+          <button class="vbtn" data-v="drop">[4] ❌ 탈락(숨김)</button>
+          <button class="vbtn" data-v="style">[5] 🎨 화풍카테고리</button>
+          <button class="vbtn" data-v="trigger">[6] 🏷 트리거검수</button>
+          <button class="sm" data-v="">초기화</button>
+        </div>
+        <div class="row" id="mpairrow" style="display:none"><button class="sm" id="mpairbtn">⇄ 트리거 있음/없음 짝 이미지 보기</button><span class="note" id="mpairnote"></span></div>
+        <h2 style="margin-top:10px">2. 빠른 특징 · 원인 태그 <span class="note">클릭하면 토글 저장</span></h2>
+        <div class="chips" id="mtags"></div>
+        <h2 style="margin-top:10px">3. 한줄평 메모 <span class="note" id="msaved" style="color:var(--ok)"></span></h2>
+        <div class="row">
+          <input type="text" id="mnote" placeholder="예: 피부결 최고 주력 후보 / 살색옷 현상·노출강화해서 재시도 / 강도 0.5로 낮출것" style="flex:1;padding:7px 9px">
+          <button id="msave">저장 (Enter)</button>
+          <button class="pri" id="msavenext">저장 후 다음 ▶</button>
+        </div>
+      </div>
+
+      <details open><summary class="note" style="cursor:pointer">생성 프롬프트 · LoRA 정보 보기</summary><pre id="mmeta"></pre></details>
+    </div>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id), api=(u,o)=>fetch(u,o).then(r=>r.json()), jpost=(u,b)=>api(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
+let CAT=null, sel={}, strength={}, selChars=new Set(), gsel=new Set(), gfilter=new Set(), gal=[], SETS=[], setSel=new Set(), applySets=[];
+const adult=()=>$("adult").checked?1:0;
+try{ $("adult").checked = localStorage.getItem("adult")==="1"; }catch(e){}
+
+// ---- 내비게이션
+function go(p){ document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.p===p)); document.querySelectorAll(".page").forEach(d=>d.classList.toggle("on",d.id==="p_"+p));
+  if(p==="gallery") loadG(); if(p==="auto") loadPlan(); if(p==="sets") loadSets(); if(p==="apply"){renderChars(); renderApply();} try{location.hash=p}catch(e){} }
+document.querySelectorAll("nav a").forEach(a=>a.onclick=()=>go(a.dataset.p));
+
+async function loadCat(){
+  CAT = await api("/api/p/catalog?adult="+adult());
+  for(const t in CAT.types) sel[t]=(sel[t]||[]).filter(i=>CAT.types[t].items.some(x=>x.id===i));
+  renderSecs(); renderChars(); status(CAT.comfy); sum();
+}
+function status(up){ $("cdot").className="dot"+(up?" on":""); $("ctxt").textContent=up?"ComfyUI 켜짐":"ComfyUI 꺼짐"; }
+
+// ---- ① 항목
+function renderSecs(){
+  const open=new Set([...document.querySelectorAll("details.sec[open]")].map(d=>d.dataset.t));
+  $("secs").innerHTML="";
+  for(const t in CAT.types){
+    const T=CAT.types[t], d=document.createElement("details"); d.className="sec"; d.dataset.t=t; if(open.has(t)) d.open=true;
+    const sm=document.createElement("summary");
+    sm.innerHTML=`<b>${T.name}</b><span class="cnt" id="cnt_${t}"></span><span style="margin-left:auto"></span>`;
+    const ba=document.createElement("button"); ba.className="sm"; ba.textContent="전체"; ba.onclick=e=>{e.preventDefault(); const q=($("f_"+t)||{value:""}).value.toLowerCase(); sel[t]=[...new Set([...(sel[t]||[]), ...T.items.filter(x=>!q||x.label.toLowerCase().includes(q)).map(x=>x.id)])]; renderList(t); sum();};
+    const bn=document.createElement("button"); bn.className="sm"; bn.textContent="해제"; bn.onclick=e=>{e.preventDefault(); sel[t]=[]; renderList(t); sum();};
+    sm.append(ba,bn); d.appendChild(sm);
+    const f=document.createElement("input"); f.type="text"; f.id="f_"+t; f.placeholder="검색…"; f.style.cssText="width:100%;margin-top:6px"; f.oninput=()=>renderList(t); d.appendChild(f);
+    const l=document.createElement("div"); l.className="list"; l.id="l_"+t; d.appendChild(l);
+    $("secs").appendChild(d); renderList(t);
+  }
+}
+function renderList(t){
+  const T=CAT.types[t], q=($("f_"+t).value||"").toLowerCase(), box=$("l_"+t), cur=new Set(sel[t]||[]);
+  box.innerHTML="";
+  T.items.filter(x=>!q||x.label.toLowerCase().includes(q)||(x.prompt||"").toLowerCase().includes(q)).forEach(x=>{
+    const r=document.createElement("div"); r.className="it";
+    const lab=document.createElement("label"); lab.title=(x.prompt||"")+"\n"+(x.loras||[]).map(l=>l.file).join("\n");
+    const cb=document.createElement("input"); cb.type="checkbox"; cb.checked=cur.has(x.id);
+    cb.onchange=()=>{ const s=new Set(sel[t]||[]); cb.checked?s.add(x.id):s.delete(x.id); sel[t]=[...s]; renderList(t); sum(); };
+    const sp=document.createElement("span"); sp.className="t"; sp.textContent=x.label; lab.append(cb,sp);
+    if(x.review&&x.review.verdict){
+      const vm={keep:["★채택","v-keep"],fix:["🔧보정","v-fix"],style:["🎨화풍","v-style"],trigger:["🏷트리거","v-trigger"],hold:["⏸보류","v-hold"],drop:["❌탈락","v-drop"]}[x.review.verdict];
+      if(vm){ const vb=document.createElement("span"); vb.className="badge "+vm[1]; vb.textContent=vm[0]; lab.append(vb); }
+    }
+    if(x.review&&(x.review.note||(x.review.tags||[]).length)){
+      lab.title = `[내 메모] ${x.review.note||""} ${(x.review.tags||[]).join(", ")}\n\n` + lab.title;
+    }
+    if(x.rating==="adult"){const b=document.createElement("span"); b.className="badge adult"; b.textContent="성인"; lab.append(b);}
+    if(x.additive){const b=document.createElement("span"); b.className="badge"; b.textContent="덧붙임"; lab.append(b);}
+    r.appendChild(lab);
+    if(cb.checked && (x.loras||[]).length){
+      const n=document.createElement("input"); n.type="number"; n.className="str"; n.step="0.05"; n.min="0"; n.max="2"; n.value=strength[x.id]??x.loras[0].strength; n.title="LoRA 강도";
+      n.onchange=()=>{strength[x.id]=parseFloat(n.value)}; r.appendChild(n);
+    }
+    box.appendChild(r);
+  });
+  $("cnt_"+t).innerHTML=` <b>${(sel[t]||[]).length}</b> / ${T.items.length}`;
+}
+function combosOf(s,mode){
+  const add=(s.outfit||[]).filter(i=>((CAT.types.outfit.items.find(x=>x.id===i))||{}).additive);
+  const m={}; for(const t in CAT.types) m[t]=(s[t]||[]).filter(i=>!(t==="outfit"&&add.includes(i)));
+  return mode==="each"?Math.max(1,Object.values(m).reduce((a,b)=>a+b.length,0)):Object.values(m).reduce((a,b)=>a*Math.max(1,b.length),1);
+}
+function sum(){
+  const n=combosOf(sel,$("mode").value)*parseInt($("seeds").value||1);
+  $("sum").textContent=`총 ${n}장 (중립 인물)`; $("eta").textContent=`약 ${Math.round(n*2.5)}분 (한 장 2~3분 기준) · 한도 ${$("max").value}장`;
+  $("sum").style.color=n>parseInt($("max").value)?"var(--bad)":"";
+}
+["mode","seeds","max"].forEach(i=>$(i).oninput=sum);
+$("rnd").onclick=()=>{$("seedbase").value=Math.floor(Math.random()*900000)+1000};
+$("all_clear").onclick=()=>{ if(!confirm("모든 칸의 선택을 해제할까요?")) return; for(const t in sel) sel[t]=[]; strength={}; renderSecs(); sum(); };
+$("all_open").onclick=()=>{ const o=[...document.querySelectorAll("details.sec")]; const any=o.some(d=>!d.open); o.forEach(d=>d.open=any); $("all_open").textContent=any?"모두 접기":"모두 펼치기"; };
+$("adult").onchange=()=>{ try{localStorage.setItem("adult",$("adult").checked?"1":"0")}catch(e){}; loadCat(); };
+const sizeArr=()=>$("size").value.split("x").map(Number);
+$("go").onclick=async()=>{
+  const r=await jpost("/api/p/jobs",{chars:["_generic"],sel,mode:$("mode").value,seeds:parseInt($("seeds").value),seed_base:parseInt($("seedbase").value),max:parseInt($("max").value),
+    extra_prompt:$("xp").value,extra_negative:$("xn").value,size:sizeArr(),adult:adult(),strengths:strength});
+  $("msg").textContent=r.error||`${r.added}장을 큐에 넣었어요`; if(!r.error){ go("queue"); poll(); }
+};
+$("saveset").onclick=async()=>{
+  if(!Object.values(sel).some(a=>a.length)){ $("msg").textContent="체크한 항목이 없어요"; return; }
+  const nm=$("setname").value.trim()||("세트 "+new Date().toLocaleTimeString());
+  await jpost("/api/p/sets",{name:nm,sel,mode:$("mode").value,strengths:strength,extra_prompt:$("xp").value,extra_negative:$("xn").value,size:sizeArr(),adult:adult()});
+  $("setname").value=""; $("msg").textContent=`세트 '${nm}' 저장`; loadSets();
+};
+$("cstart").onclick=async()=>{await api("/api/p/comfy/start",{method:"POST"}); $("ctxt").textContent="켜는 중… (1~2분)";};
+$("cstop").onclick=async()=>{const r=await api("/api/p/comfy/stop",{method:"POST"}); if(r.note) alert(r.note);};
+$("quit").onclick=()=>{ if(confirm("이 화면(서버)을 종료할까요? 대기 중인 작업은 사라져요.")) fetch("/api/shutdown",{method:"POST"}).then(()=>document.body.innerHTML="<p style='padding:30px'>종료했어요. 창을 닫아도 돼요.</p>"); };
+
+// ---- ② 세트
+const labelOf=(t,i)=>((CAT.types[t].items.find(x=>x.id===i))||{label:i}).label;
+const descOf=s=>Object.entries(s.sel).filter(([t,v])=>v.length&&CAT.types[t]).map(([t,v])=>`${CAT.types[t].name}: ${v.map(i=>labelOf(t,i)).join(", ")}`).join(" · ")||"(기본값만)";
+async function loadSets(){ SETS=(await api("/api/p/sets")).sets; $("n_sets").textContent=SETS.length; renderSets(); }
+function renderSets(){
+  const b=$("setlist"); b.innerHTML=SETS.length?"":"<div class='note' style='padding:10px'>아직 없어요. ① 에서 항목을 고르고 '세트로 저장'을 눌러요.</div>";
+  SETS.forEach(s=>{
+    const r=document.createElement("div"); r.className="setrow";
+    const cb=document.createElement("input"); cb.type="checkbox"; cb.checked=setSel.has(s.id); cb.onchange=()=>{cb.checked?setSel.add(s.id):setSel.delete(s.id)};
+    const d=document.createElement("div"); d.className="b"; d.innerHTML=`<div class="nm"></div><div class="ds"></div>`; d.children[0].textContent=s.name+(s.adult?" · 성인":"")+` (${s.mode==="each"?"하나씩":"곱하기"})`; d.children[1].textContent=descOf(s);
+    const ed=document.createElement("button"); ed.className="sm"; ed.textContent="편집 (①로 불러오기)"; ed.onclick=()=>editSet(s);
+    r.append(cb,d,ed); b.appendChild(r);
+  });
+}
+async function editSet(s){
+  $("adult").checked=!!s.adult; try{localStorage.setItem("adult",s.adult?"1":"0")}catch(e){}
+  await loadCat();
+  sel={}; for(const t in CAT.types) sel[t]=(s.sel[t]||[]).filter(i=>CAT.types[t].items.some(x=>x.id===i));
+  strength=Object.assign({},s.strengths||{}); $("mode").value=s.mode||"product"; $("xp").value=s.extra_prompt||""; $("xn").value=s.extra_negative||"";
+  renderSecs(); sum(); $("setname").value=s.name+" (수정)"; $("msg").textContent="세트를 불러왔어요. 체크·강도를 바꾸고 '세트로 저장'을 누르면 새 세트가 돼요."; go("build");
+}
+$("s_all").onclick=()=>{SETS.forEach(s=>setSel.add(s.id)); renderSets();}; $("s_none").onclick=()=>{setSel.clear(); renderSets();};
+$("s_del").onclick=async()=>{ if(!setSel.size||!confirm(`세트 ${setSel.size}개를 지울까요?`)) return; await jpost("/api/p/sets/delete",{ids:[...setSel]}); setSel.clear(); loadSets(); };
+$("s_test").onclick=async()=>{ if(!setSel.size) return; const r=await jpost("/api/p/sets/apply",{set_ids:[...setSel],chars:["_generic"],seeds:1,seed_base:parseInt($("seedbase").value),max:200}); if(r.error) alert(r.error); else {go("queue"); poll();} };
+$("s_next").onclick=()=>{ applySets=[...setSel]; go("apply"); };
+
+// ---- ③ 캐릭터 적용
+function renderChars(){
+  $("chars").innerHTML=""; $("gchars").innerHTML="";
+  CAT.chars.forEach(c=>{
+    const lbl=c.name+(c.preset?"":" *");
+    if(c.key!=="_generic"){ const e=document.createElement("span"); e.className="chip"+(selChars.has(c.key)?" on":""); e.textContent=lbl;
+      e.onclick=()=>{selChars.has(c.key)?selChars.delete(c.key):selChars.add(c.key); renderChars(); renderApply();}; $("chars").appendChild(e); }
+    const g=document.createElement("span"); g.className="chip"+(gfilter.has(c.key)?" on":""); g.textContent=c.key==="_generic"?"중립":c.name;
+    g.onclick=()=>{gfilter.has(c.key)?gfilter.delete(c.key):gfilter.add(c.key); renderChars(); loadG();}; $("gchars").appendChild(g);
+  });
+}
+function renderApply(){
+  const ss=SETS.filter(s=>applySets.includes(s.id));
+  $("aset").innerHTML=ss.length?ss.map(s=>`<div><b>${s.name}</b> <span class="note">${descOf(s)}</span></div>`).join(""):"② 에서 세트를 체크하고 넘어오세요.";
+  const per=ss.reduce((a,s)=>a+combosOf(s.sel,s.mode),0), n=per*selChars.size*parseInt($("aseeds").value||1);
+  $("asum").textContent=`총 ${n}장 (세트 ${ss.length}개 × 캐릭터 ${selChars.size}명)`; $("aeta").textContent=n?`약 ${Math.round(n*2.5)}분`:""; $("asum").style.color=n>parseInt($("amax").value)?"var(--bad)":"";
+}
+["aseeds","amax"].forEach(i=>$(i).oninput=renderApply);
+$("c_all").onclick=()=>{CAT.chars.filter(c=>c.key!=="_generic").forEach(c=>selChars.add(c.key));renderChars();renderApply()}; $("c_none").onclick=()=>{selChars.clear();renderChars();renderApply()};
+$("a_pick").onclick=()=>go("sets");
+$("ago").onclick=async()=>{
+  if(!selChars.size||!applySets.length){ $("amsg").textContent="캐릭터와 세트를 먼저 고르세요"; return; }
+  const r=await jpost("/api/p/sets/apply",{set_ids:applySets,chars:[...selChars],seeds:parseInt($("aseeds").value),seed_base:parseInt($("aseedbase").value),max:parseInt($("amax").value)});
+  $("amsg").textContent=r.error||`${r.added}장을 큐에 넣었어요`; if(!r.error){ go("queue"); poll(); }
+};
+
+// ---- ⑥ 자동 실행
+let PLAN=[];
+async function loadPlan(){
+  PLAN=(await api("/api/p/plan?adult="+adult())).steps; const box=$("plan"); box.innerHTML="";
+  PLAN.forEach(st=>{ const r=document.createElement("div"); r.className="setrow";
+    const cb=document.createElement("input"); cb.type="checkbox"; cb.id="pl_"+st.id; cb.checked=!!st.default; cb.onchange=planSum;
+    const d=document.createElement("div"); d.className="b"; d.innerHTML=`<div class="nm"></div><div class="ds"></div>`;
+    d.children[0].textContent=st.name+(st.adult?" · 성인":""); d.children[1].textContent=st.count>=0?`${st.count}장 · 약 ${(st.count*2.9/60).toFixed(1)}시간`:"세트 수에 따라 달라요";
+    r.append(cb,d); box.appendChild(r); }); planSum();
+}
+function planSum(){ let n=0; PLAN.forEach(st=>{ if($("pl_"+st.id)&&$("pl_"+st.id).checked&&st.count>0) n+=st.count; });
+  $("plansum").textContent=`총 ${n}장 (세트 단계 제외)`; $("planeta").textContent=`약 ${(n*2.9/60).toFixed(1)}시간 (한 장 평균 2.9분, 본체 바꿀 때 불러오는 시간 별도)`; }
+$("planrun").onclick=async()=>{
+  const ids=PLAN.filter(st=>$("pl_"+st.id)&&$("pl_"+st.id).checked).map(st=>st.id);
+  if(!ids.length){ $("planmsg").textContent="단계를 체크하세요"; return; }
+  if(!confirm(`${ids.length}개 단계를 실행해요. 몇 시간 걸릴 수 있어요. 시작할까요?`)) return;
+  $("planmsg").textContent="ComfyUI 확인 중…";
+  let up=(await api("/api/p/comfy")).up;
+  if(!up){ await api("/api/p/comfy/start",{method:"POST"}); for(let i=0;i<60&&!up;i++){ await new Promise(r=>setTimeout(r,5000)); up=(await api("/api/p/comfy")).up; $("planmsg").textContent=`ComfyUI 켜는 중… ${i*5}초`; } }
+  if(!up){ $("planmsg").textContent="ComfyUI가 안 켜졌어요. 위에서 [켜기]를 눌러 보세요."; return; }
+  const r=await jpost("/api/p/plan/run",{steps:ids,adult:adult(),auto_stop:$("autostop").checked});
+  $("planmsg").textContent=r.error||`${r.added}장을 큐에 넣었어요. ④ 큐에서 확인하세요.`; if(!r.error){ go("queue"); poll(); }
+};
+// ---- ④ 큐 & 실시간 남은 시간(ETA) 계산
+const nm=j=>Object.entries(j.sel).map(([t,v])=>v.join("+")).join(" · ")||"기본";
+let lastQ=null, runJobId=null, runStartMs=0;
+function fmtDur(sec){
+  sec=Math.max(0,Math.round(sec));
+  const h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60), s=sec%60;
+  if(h>0) return `${h}시간 ${String(m).padStart(2,"0")}분`;
+  if(m>0) return `${m}분 ${String(s).padStart(2,"0")}초`;
+  return `${s}초`;
+}
+function fmtClock(ms){
+  const d=new Date(ms);
+  return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+}
+function estSecOfJob(j, avgFast, avgPose){
+  const s=j.sel||{};
+  if((s.model||[]).some(m=>m.includes("overdose")||m.includes("aesthetic")||m.includes("kodoraar")||m.includes("nova")||m.includes("tpg"))) return 430;
+  if((s.pose||[]).some(p=>p.startsWith("adult_"))) return avgPose;
+  return avgFast;
+}
+function updateEtaUI(){
+  if(!lastQ) return;
+  const c=lastQ.count, jobs=lastQ.jobs||[], remCnt=c.queued+c.running;
+  const hb=$("hetabox");
+  if(!remCnt){
+    hb.style.display="none";
+    $("qeta").textContent = c.done ? `✅ 전체 완료 (${c.done}장)` : "대기 중인 작업 없음";
+    $("qsub").textContent = "";
+    $("qpwrap").style.display="none";
+    return;
+  }
+  const doneJobs=jobs.filter(j=>j.status==="done"&&j.sec>10);
+  const poseSecs=doneJobs.filter(j=>((j.sel||{}).pose||[]).some(p=>p.startsWith("adult_"))&&j.sec<360).map(j=>j.sec);
+  const fastSecs=doneJobs.filter(j=>!((j.sel||{}).pose||[]).some(p=>p.startsWith("adult_"))&&j.sec<320).map(j=>j.sec);
+  const avgFast = fastSecs.length ? fastSecs.slice(-8).reduce((a,b)=>a+b,0)/Math.min(8,fastSecs.length) : 155;
+  const avgPose = poseSecs.length ? poseSecs.slice(-8).reduce((a,b)=>a+b,0)/Math.min(8,poseSecs.length) : 205;
+
+  const curJob=jobs.find(j=>j.status==="running");
+  const elapsed = curJob ? Math.max(0,(Date.now()-runStartMs)/1000) : 0;
+  let remSec = 0;
+  if(curJob){
+    const curEst = estSecOfJob(curJob, avgFast, avgPose);
+    remSec += Math.max(8, curEst - elapsed);
+  }
+  const qJobs=jobs.filter(j=>j.status==="queued" && !($("skipold")&&$("skipold").checked&&j.char!=="_generic"));
+  qJobs.forEach(j=>{ remSec += estSecOfJob(j, avgFast, avgPose); });
+  // jobs 배열이 최근 300개만 오므로 혹시 더 많으면 평균치 보정
+  if(!($("skipold")&&$("skipold").checked) && c.queued > qJobs.length) remSec += (c.queued - qJobs.length) * ((avgFast + avgPose)/2);
+
+  const effQueued = qJobs.length;
+  const effRem = (curJob?1:0) + effQueued;
+  const total = c.done + effRem;
+  const pct = total ? Math.min(99.5, ((c.done + (curJob ? Math.min(0.95, elapsed / estSecOfJob(curJob, avgFast, avgPose)) : 0)) / total) * 100) : 0;
+  const etaClock = fmtClock(Date.now() + remSec * 1000);
+  const avgAll = doneJobs.length ? Math.round(doneJobs.slice(-10).reduce((a,b)=>a+b.sec,0)/Math.min(10,doneJobs.length)) : Math.round(avgFast);
+
+  hb.style.display="inline-flex";
+  hb.textContent=`⏳ 약 ${fmtDur(remSec)} 남음 · 완료예정 ${etaClock} (${c.done}/${total}장 · ${Math.round(pct)}%)`;
+  $("qeta").textContent=`⏳ 남은 시간: 약 ${fmtDur(remSec)} (예상 완료 ${etaClock})`;
+  $("qsub").textContent=`진행률 ${pct.toFixed(1)}% (${c.done} / ${total}장 완료, 남은 ${effRem}장) · 최근 평균 ${avgAll}초/장` + (curJob?` · 현재 컷 ${Math.round(elapsed)}초 경과`:"");
+  $("qpwrap").style.display="block";
+  $("qpbar").style.width=pct.toFixed(1)+"%";
+}
+async function poll(){
+  const q=await api("/api/p/queue"); status(q.comfy); lastQ=q;
+  const c=q.count; $("n_q").textContent=c.queued+c.running;
+  const cur=q.jobs.find(j=>j.status==="running");
+  if(cur){ if(runJobId!==cur.id){ runJobId=cur.id; runStartMs=Date.now(); } }
+  else { runJobId=null; runStartMs=0; }
+  if($("skipold")&&$("skipold").checked){
+    const qRem=q.jobs.filter(j=>j.status==="queued");
+    if(qRem.length && qRem.every(j=>j.char!=="_generic")){
+      await api("/api/p/queue/clear",{method:"POST"});
+      return poll();
+    }
+  }
+  updateEtaUI();
+  $("qcount").textContent=`대기 ${c.queued} · 진행 ${c.running} · 완료 ${c.done} · 실패/취소 ${c.error}`;
+  $("qlist").innerHTML=q.jobs.slice().reverse().slice(0,120).map(j=>`<div class="q"><span class="s st-${j.status}">${{queued:"대기",running:"생성중",done:"완료",error:"실패"}[j.status]}</span><span>${j.char==="_generic"?"중립":j.char}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${nm(j)} · s${j.seed}${j.error?" — "+j.error:""}</span><span>${j.sec?j.sec+"s":(j.status==="running"?"생성중…":"")}</span></div>`).join("");
+  if((c.running||c.queued)&&$("p_gallery").classList.contains("on")) loadG();
+}
+$("qclear").onclick=async()=>{await api("/api/p/queue/clear",{method:"POST"}); poll();};
+setInterval(poll,4000);
+setInterval(updateEtaUI,1000);
+
+// ---- ⑤ 갤러리 & 한줄평 검수
+const VMETA={keep:{lbl:"★ 채택",cls:"v-keep"},fix:{lbl:"🔧 보정",cls:"v-fix"},style:{lbl:"🎨 화풍",cls:"v-style"},trigger:{lbl:"🏷 트리거",cls:"v-trigger"},hold:{lbl:"⏸ 보류",cls:"v-hold"},drop:{lbl:"❌ 탈락",cls:"v-drop"}};
+const QUICK_TAGS=["화풍선호","피부/질감좋음","얼굴유지","인체안정","구도좋음","화풍변형(만화/스케치)","살색옷현상","신체결손","강도낮춤","강도높임","상/하의짝필요","표정충돌","배경/침대필요","모자이크제거필요","남성외형고정제거"];
+let gvFilter="all", gkFilter="all", gTrash=false, trashCnt=0, gShown=[], curItem=null;
+
+function effVerdict(x){
+  // [태그없음](_notag) 비교 이미지는 명시적으로 채택/탈락/화풍을 준 경우가 아니면 '🏷 트리거 검수' 칸으로 자동 분리
+  if(x.verdict==="trigger") return "trigger";
+  if(x.notag && (!x.verdict || x.verdict==="hold" || (x.verdict==="fix" && (x.note||"").includes("[트리거 비교용]")))) return "trigger";
+  return x.verdict||"none";
+}
+
+function kindOfItem(x){
+  const s=x.sel||{}, ks=Object.keys(s);
+  if(x.notag) return "notag";
+  if(x.verdict==="style") return "style";
+  if(ks.includes("model") && ks.every(k=>k==="model"||(k==="outfit"&&s.outfit.every(o=>o==="signature"||o==="heels_add")))) return "model";
+  const real=ks.filter(k=>!(k==="outfit"&&s.outfit.every(o=>o==="signature"||o==="heels_add")));
+  if(real.length===1) return real[0];
+  return ks.length>1?"combo":(ks[0]||"other");
+}
+function itemTitle(x){
+  if(!CAT) return x.file;
+  const s=x.sel||{}, parts=[];
+  for(const [t,ids] of Object.entries(s)){
+    const names=ids.filter(i=>!(t==="outfit"&&i==="signature"&&Object.keys(s).length>1)).map(i=>labelOf(t,i));
+    if(names.length) parts.push(names.join(" + "));
+  }
+  const prof = x.profile==="anima_aesthetic"?" [28스텝]":(x.profile==="anima_turbo"?" [Turbo]":"");
+  const rt = x.rtag ? ` [${x.rtag==="r2"?"2차재도전":x.rtag}]` : "";
+  return (parts.join(" · ") || "기본") + (x.notag?" [태그없음]":"") + rt + prof;
+}
+
+async function loadG(){
+  const r = await api(`/api/p/gallery?trash=${gTrash?1:0}&chars=`+[...gfilter].join(","));
+  gal = r.items||[]; trashCnt = r.trash_count||0;
+  renderGChips(); renderG();
+}
+function renderGChips(){
+  const vc={all:0, none:0, keep:0, fix:0, style:0, trigger:0, hold:0, drop:0};
+  gal.forEach(x=>{
+    const v=effVerdict(x);
+    vc[v]=(vc[v]||0)+1;
+    if(v!=="trigger") vc.all++;
+  });
+  const vdefs=[["all","전체(일반)"],["none","미분류"],["keep","★ 채택"],["fix","🔧 보정·재시도"],["style","🎨 화풍카테고리"],["trigger","🏷 트리거검수"],["hold","⏸ 보류"],["drop","❌ 탈락"]];
+  const vb=$("gvchips"); vb.innerHTML="";
+  vdefs.forEach(([k,nm])=>{
+    const e=document.createElement("span"); e.className="chip"+(!gTrash&&gvFilter===k?" on":"");
+    e.textContent=`${nm} (${gTrash?"-":(vc[k]||0)})`;
+    e.onclick=()=>{ gTrash=false; gvFilter=k; gsel.clear(); loadG(); };
+    vb.appendChild(e);
+  });
+  const tr=document.createElement("span"); tr.className="chip"+(gTrash?" on":"");
+  tr.textContent=`🗑 휴지통 (${trashCnt})`;
+  tr.onclick=()=>{ gTrash=true; gvFilter="all"; gsel.clear(); loadG(); };
+  vb.appendChild(tr);
+
+  const kdefs=[["all","전체"],["model","본체 비교"],["outfit","의상"],["pose","포즈"],["background","배경"],["style","화풍·스타일"],["body","몸"],["notag","트리거비교(NoTag)"],["combo","조합"]];
+  const kb=$("gkchips"); kb.innerHTML="";
+  kdefs.forEach(([k,nm])=>{
+    const cnt = k==="all"?gal.length:gal.filter(x=>kindOfItem(x)===k).length;
+    if(k!=="all"&&!cnt) return;
+    const e=document.createElement("span"); e.className="chip"+(gkFilter===k?" on":"");
+    e.textContent=`${nm} (${cnt})`;
+    e.onclick=()=>{ gkFilter=k; renderG(); };
+    kb.appendChild(e);
+  });
+  $("g_restore").style.display = gTrash ? "" : "none";
+  $("g_del").style.display = gTrash ? "none" : "";
+}
+function filteredG(){
+  const q=($("gq").value||"").trim().toLowerCase();
+  return gal.filter(x=>{
+    if(gfilter.size && !gfilter.has(x.char)) return false;
+    if(!gTrash){
+      const v=effVerdict(x);
+      if(gvFilter==="all"){ if(v==="trigger" && gkFilter!=="notag") return false; }
+      else if(v!==gvFilter) return false;
+    }
+    if(gkFilter!=="all" && kindOfItem(x)!==gkFilter) return false;
+    if(q){
+      const hay = [itemTitle(x), x.note||"", (x.tags||[]).join(" "), (x.loras||[]).join(" "), x.prompt||"", x.file].join(" ").toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+function imgUrlOf(x){ return x.trash ? `/api/p/img/_trash/${encodeURIComponent(x.file)}` : `/api/p/img/${x.char}/${encodeURIComponent(x.file)}`; }
+function keyOf(x){ return (x.trash?"_trash":x.char)+"/"+x.file; }
+
+function renderG(){
+  gShown = filteredG();
+  const g=$("grid"); g.innerHTML="";
+  gShown.forEach((x, idx)=>{
+    const key=keyOf(x), d=document.createElement("div"); d.className="th"+(gsel.has(key)?" sel":"");
+    const vm=VMETA[effVerdict(x)];
+    const vbadge = vm ? `<span class="vtag badge ${vm.cls}">${vm.lbl}</span>` : "";
+    const noteLine = (x.note || (x.tags&&x.tags.length ? x.tags.join(", ") : ""));
+    d.innerHTML=`${vbadge}<img loading="lazy" src="${imgUrlOf(x)}"><div class="cap"><div class="c1">${x.char==="_generic"?"중립":x.char} · ${itemTitle(x)}</div>${noteLine?`<div class="c2">💬 ${noteLine}</div>`:""}</div>`;
+    const cb=document.createElement("input"); cb.type="checkbox"; cb.checked=gsel.has(key);
+    cb.onclick=e=>{e.stopPropagation(); cb.checked?gsel.add(key):gsel.delete(key); d.classList.toggle("sel",cb.checked); gs();};
+    d.prepend(cb);
+    d.onclick=()=>openModal(idx);
+    g.appendChild(d);
+  });
+  gs();
+}
+function gs(){ $("gsel").textContent=`선택 ${gsel.size}장 / 표시 ${gShown.length}장 (전체 ${gal.length}장)`; }
+$("gq").oninput=renderG;
+
+function openModal(idx, itemObj=null){
+  const x = itemObj || gShown[idx];
+  if(!x) return;
+  curItem=x;
+  const pos=gShown.indexOf(x);
+  $("mimg").src=imgUrlOf(x);
+  $("midx").textContent=pos>=0?`${pos+1} / ${gShown.length}`:`검수 중 (${gShown.length}장 남음)`;
+  $("mtitle").textContent=`${x.char==="_generic"?"중립 인물":x.char} — ${itemTitle(x)}` + (x.trash?" [휴지통]":"");
+  $("msub").textContent=`시드 ${x.seed??"-"} · ${x.sec?x.sec+"초":"-"} · 본체: ${x.unet||x.profile||"기본"} · LoRA: ${(x.loras||[]).join(", ")||"없음"}`;
+  $("mnote").value=x.note||"";
+  $("msaved").textContent="";
+  $("mmeta").textContent=`[Prompt]\n${x.prompt||""}\n\n[Negative]\n${x.negative||""}\n\n[파일] ${x.file}`;
+  syncModalControls(x);
+  $("modal").style.display="block";
+}
+function closeModal(){ $("modal").style.display="none"; curItem=null; }
+function stepModal(dir){
+  if(!curItem||!gShown.length) return;
+  const pos=gShown.indexOf(curItem);
+  if(pos===-1){ openModal(0); return; }
+  const nxt=pos+dir;
+  if(nxt>=0&&nxt<gShown.length) openModal(nxt);
+}
+function findTriggerPair(x){
+  const l0=(x.loras||[])[0];
+  if(!l0) return null;
+  const fn=l0.split(" ")[0];
+  return gal.find(y=>y!==x && !!y.notag!==!!x.notag && y.char===x.char && (y.loras||[]).some(l=>l.startsWith(fn)));
+}
+function syncModalControls(x){
+  const ev=effVerdict(x);
+  document.querySelectorAll("#modal .vbtn").forEach(b=>{
+    b.className="vbtn" + (ev!=="none"&&b.dataset.v===ev ? " on-"+ev : "");
+  });
+  const pair=findTriggerPair(x);
+  $("mpairrow").style.display=pair?"flex":"none";
+  if(pair){
+    $("mpairbtn").textContent = x.notag ? "⇄ 트리거 넣은 원본 보기" : "⇄ 트리거 뺀(NoTag) 비교컷 보기";
+    $("mpairbtn").onclick=()=>openModal(-1, pair);
+    $("mpairnote").textContent = pair.file;
+  }
+  const tb=$("mtags"); tb.innerHTML="";
+  const cur=new Set(x.tags||[]);
+  QUICK_TAGS.forEach(t=>{
+    const c=document.createElement("span"); c.className="tchip"+(cur.has(t)?" on":""); c.textContent=t;
+    c.onclick=()=>{ cur.has(t)?cur.delete(t):cur.add(t); x.tags=[...cur]; syncModalControls(x); saveCurReview(false); };
+    tb.appendChild(c);
+  });
+}
+async function saveCurReview(goNext=false){
+  if(!curItem) return;
+  const x=curItem;
+  const prevPos=gShown.indexOf(x);
+  x.note=$("mnote").value.trim();
+  const r=await jpost("/api/p/review",{char:x.char,file:x.file,trash:!!x.trash,verdict:x.verdict||"",tags:x.tags||[],note:x.note});
+  if(r.ok){
+    $("msaved").textContent="저장됨 ✓";
+    renderGChips(); renderG(); loadCat();
+    const newPos=gShown.indexOf(x);
+    $("midx").textContent=newPos>=0?`${newPos+1} / ${gShown.length}`:`판정됨 · 남은 목록 ${gShown.length}장`;
+    if(goNext && gShown.length){
+      if(newPos>=0){ if(newPos+1<gShown.length) openModal(newPos+1); }
+      else openModal(Math.min(Math.max(0,prevPos), gShown.length-1));
+    }
+  } else {
+    $("msaved").textContent=r.error||"저장 실패";
+  }
+}
+document.querySelectorAll("#modal [data-v]").forEach(b=>{
+  b.onclick=()=>{ if(!curItem) return; curItem.verdict=b.dataset.v; syncModalControls(curItem); saveCurReview(false); };
+});
+$("msave").onclick=()=>saveCurReview(false);
+$("msavenext").onclick=()=>saveCurReview(true);
+$("mnote").onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); saveCurReview(e.shiftKey); } };
+$("mprev").onclick=()=>stepModal(-1);
+$("mnext").onclick=()=>stepModal(1);
+window.addEventListener("keydown",e=>{
+  if($("modal").style.display!=="block") return;
+  if(e.key==="Escape"){ closeModal(); return; }
+  if(document.activeElement===$("mnote")) return;
+  if(e.key==="ArrowLeft"){ e.preventDefault(); stepModal(-1); }
+  else if(e.key==="ArrowRight"){ e.preventDefault(); stepModal(1); }
+  else if(["1","2","3","4","5","6"].includes(e.key) && curItem){
+    const v={1:"keep",2:"fix",3:"hold",4:"drop",5:"style",6:"trigger"}[e.key];
+    curItem.verdict=v; syncModalControls(curItem); saveCurReview(false);
+  }
+});
+
+// 일괄 판정 & 선택/삭제/복구
+document.querySelectorAll("[data-bv]").forEach(b=>{
+  b.onclick=async()=>{
+    if(!gsel.size) return;
+    const v=b.dataset.bv;
+    for(const x of gShown){
+      if(gsel.has(keyOf(x))){
+        x.verdict=v;
+        await jpost("/api/p/review",{char:x.char,file:x.file,trash:!!x.trash,verdict:v,tags:x.tags||[],note:x.note||""});
+      }
+    }
+    gsel.clear(); loadG(); loadCat();
+  };
+});
+$("g_all").onclick=()=>{gShown.forEach(x=>gsel.add(keyOf(x))); renderG();};
+$("g_none").onclick=()=>{gsel.clear(); renderG();};
+$("g_del").onclick=async()=>{ if(!gsel.size) return; if(!confirm(`${gsel.size}장을 휴지통 폴더(images\\_trash_presets)로 옮길까요? (복구 가능)`)) return;
+  await jpost("/api/p/delete",{items:[...gsel].map(k=>{const [char,file]=k.split("/"); return {char,file};})}); gsel.clear(); loadG(); };
+$("g_restore").onclick=async()=>{ if(!gsel.size) return;
+  await jpost("/api/p/restore",{items:[...gsel].map(k=>{const [,file]=k.split("/"); return {file};})}); gsel.clear(); loadG(); };
+loadCat().then(()=>{loadSets(); const h=(location.hash||"").slice(1); if(h) go(h);}); poll();
+</script>
+</body>
+</html>

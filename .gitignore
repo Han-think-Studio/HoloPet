@@ -1,0 +1,27 @@
+# 대용량 모델 · 런타임 · 임시 파일 (GitHub 제외 — 설치 스크립트로 별도 다운로드)
+models/
+bin/
+vendor/
+electron_pet/node_modules/
+dist/
+backup/
+memory/
+logs/
+__pycache__/
+*.pyc
+*.part
+.venv*/
+tools/.pet_pos.json
+
+# 캐릭터 제작소 후보/휴지통 임시 파일
+images/*/_cand/
+images/*/_trash/
+images/_trash_presets/
+
+# 비공개/성인 전용 에셋 및 개인 캐릭터 보호 (공개 배포 4종만 포함)
+images/*/adult/
+images/*/videos/
+images/chaehina/
+characters/chaehina*
+voices/chaehina*
+voices/packs/

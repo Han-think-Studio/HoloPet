@@ -1,0 +1,13 @@
+{
+  "name": "livechatbot-holopet",
+  "version": "1.0.0",
+  "description": "Transparent Click-Through AI Desktop Holo Pet (Zero LM Studio)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "^35.0.0"
+  }
+}

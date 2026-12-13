@@ -1,0 +1,1517 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiveChat · 2.5D Matrix Live</title>
+<style>
+  :root { --bg:#111116; --panel:#1b1b22; --line:#2c2c36; --text:#ececf1; --dim:#9a9aa8; --accent:#c9475b; --cyan:#2da8b8; --hot:#e04f7b; --me:#2d3a55; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text);
+    font-family:"Pretendard","Malgun Gothic",system-ui,sans-serif; }
+  .app { display:grid; grid-template-columns: minmax(0,1.18fr) minmax(320px,0.82fr); height:100vh; }
+  @media (max-width: 860px) { .app { grid-template-columns:1fr; grid-template-rows: 56vh 44vh; } }
+
+  .stage { position:relative; overflow:hidden; background:#090a0f center/cover no-repeat; background-size:108% auto;
+    animation: drift 38s ease-in-out infinite alternate; transition: background-image .55s ease; }
+  @keyframes drift { from { background-position: 48% 50%; } to { background-position: 52% 50%; } }
+  .stage::after { content:""; position:absolute; inset:0; z-index:6; pointer-events:none;
+    background:linear-gradient(180deg,rgba(0,0,0,0) 62%,rgba(0,0,0,.52)); }
+  .fx { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  #fxDust { z-index:1; } #fxRain { z-index:5; }
+  .char { position:absolute; z-index:2; left:55%; bottom:0; height:96%; aspect-ratio: 832/1216; transform:translateX(-50%);
+    animation: breathe 4.6s ease-in-out infinite; transform-origin: 50% 100%; transition: height .35s ease, left .35s ease, bottom .35s ease; }
+  .char.stance-lean_workbench { left:50%; bottom:-2%; height:98%; }
+  .char.stance-sit_sofa { left:52%; bottom:-3%; height:93%; }
+  .char.stance-lie_bed { left:50%; bottom:-5%; height:90%; }
+  .char.stance-look_back { left:54%; bottom:0; height:95%; }
+  .char.adult-scene { left:50%; bottom:0; height:100%; }
+  .sway { position:absolute; inset:0; animation: sway 9s ease-in-out infinite; transform-origin: 50% 85%;
+    filter: drop-shadow(0 10px 24px rgba(0,0,0,.55)); }
+  .char img { height:100%; display:block; position:absolute; left:50%; bottom:0; transform:translateX(-50%); opacity:0; z-index:0; }
+  .char img.on { opacity:1; z-index:1; }
+  @keyframes breathe { 0%,100% { transform:translateX(-50%) scale(1); } 50% { transform:translateX(-50%) scale(1.011) translateY(-0.35%); } }
+  @keyframes sway { 0%,100% { transform: rotate(0deg) translateX(0); } 30% { transform: rotate(.55deg) translateX(.25%); } 70% { transform: rotate(-.45deg) translateX(-.2%); } }
+  .char.gl { animation: none; }
+  .char.gl .sway { display:none; }
+  .char canvas.glcv { position:absolute; left:50%; bottom:0; height:100%; transform:translateX(-50%); filter: drop-shadow(0 10px 26px rgba(0,0,0,.62)); }
+  .props { position:absolute; inset:0; z-index:3; pointer-events:none; }
+  .fg-layer { position:absolute; inset:0; z-index:3; pointer-events:none; overflow:hidden; }
+  .fg-item { position:absolute; opacity:0; transition: opacity .42s ease; pointer-events:none; filter: drop-shadow(0 -4px 16px rgba(0,0,0,.55)); object-fit:cover; }
+  .fg-item.show { opacity:1; }
+  .bg-vid { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; pointer-events:none; }
+  .i2v-vid { position:absolute; z-index:2; left:50%; bottom:0; width:100%; height:100%; transform:translateX(-50%); object-fit:contain; filter: drop-shadow(0 10px 26px rgba(0,0,0,.62)); }
+  .prop { position:absolute; opacity:0; transition: opacity .5s ease; filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); animation: bob 6s ease-in-out infinite; }
+  .prop.show { opacity:1; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-1.2%); } }
+  .tint { position:absolute; inset:0; z-index:4; pointer-events:none; transition: background .9s ease; }
+  .tint.day { background:rgba(0,0,0,0); }
+  .tint.sunset { background:linear-gradient(180deg, rgba(255,150,70,.22), rgba(255,80,70,.12)); }
+  .tint.night { background:rgba(20,30,82,.36); mix-blend-mode:multiply; }
+  .nametag { position:absolute; left:18px; bottom:16px; z-index:8; font-size:22px; font-weight:700; letter-spacing:.5px; text-shadow:0 2px 8px #000; }
+  .nametag small { display:block; font-size:12px; font-weight:400; color:#ddd; opacity:.85; }
+  .noart[hidden] { display:none; }
+  .noart { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--dim); font-size:15px; }
+  .bgsel { position:absolute; right:10px; top:10px; z-index:8; display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end; max-width:48%; }
+  .bgsel button, .fxbar button { background:rgba(12,13,20,.60); backdrop-filter: blur(6px); color:#eee; border:1px solid rgba(255,255,255,.15); border-radius:13px; padding:3px 8px; font-size:11px; cursor:pointer; transition: all .15s ease; }
+  .bgsel button:hover, .fxbar button:hover { border-color:rgba(255,255,255,.42); }
+  .bgsel button.on, .fxbar button.on { border-color:var(--accent); color:#fff; background:rgba(201,71,91,.48); }
+  .fxbar button.cyan.on { border-color:var(--cyan); background:rgba(45,168,184,.42); }
+  .fxbar button.hot.on { border-color:var(--hot); background:rgba(224,79,123,.52); }
+  .fxbar { position:absolute; left:10px; top:10px; z-index:8; display:flex; flex-direction:column; gap:5px; align-items:flex-start; max-width:205px; }
+  .fxbar .grp { display:flex; gap:4px; flex-wrap:wrap; background:rgba(0,0,0,.40); border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:3px 5px; align-items:center; }
+  .fxbar .grp:empty { display:none; }
+  .fxbar .glbl { font-size:11px; color:#bbb; padding:0 3px; user-select:none; }
+
+  .side { display:flex; flex-direction:column; background:var(--panel); border-left:1px solid var(--line); min-height:0; }
+  .bar { display:flex; gap:8px; align-items:center; padding:10px 12px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .bar select, .bar button { background:#24242d; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:6px 8px; font-size:13px; cursor:pointer; }
+  .bar .tag { font-size:12px; color:var(--dim); margin-left:auto; }
+  .log { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px; min-height:0; }
+  .msg { max-width:88%; padding:9px 12px; border-radius:12px; line-height:1.55; white-space:pre-wrap; word-break:break-word; font-size:15px; }
+  .msg.bot { background:#26262f; align-self:flex-start; border-top-left-radius:4px; }
+  .msg.me { background:var(--me); align-self:flex-end; border-top-right-radius:4px; }
+  .msg .act { color:#b9a3d9; font-style:italic; }
+  .msg.sys { align-self:center; color:var(--dim); font-size:12px; background:none; }
+  .input { display:flex; gap:8px; padding:12px; border-top:1px solid var(--line); }
+  .input textarea { flex:1; resize:none; height:46px; background:#24242d; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:11px 12px; font-size:15px; font-family:inherit; }
+  .input button { background:var(--accent); color:#fff; border:0; border-radius:10px; padding:0 18px; font-size:15px; cursor:pointer; }
+  .input button:disabled { opacity:.5; cursor:default; }
+  .start { position:fixed; inset:0; background:rgba(0,0,0,.75); display:flex; align-items:center; justify-content:center; z-index:10; }
+  .start button { background:var(--accent); color:#fff; border:0; border-radius:12px; padding:14px 26px; font-size:17px; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="start" id="start"><button id="startBtn">대화 시작하기 (소리 켜기)</button></div>
+<div class="app">
+  <div class="stage clean-stage" id="stage">
+    <style>
+      .stage.clean-stage .fxbar, .stage.clean-stage .bgsel { display:none !important; }
+      #stageCtrlToggle { position:absolute; left:12px; top:12px; z-index:40; background:rgba(15,18,28,.72); color:#e2e8f0; border:1px solid rgba(255,255,255,.16); border-radius:999px; padding:5px 11px; font-size:12px; font-weight:700; cursor:pointer; backdrop-filter:blur(6px); }
+      #stageCtrlToggle:hover { background:rgba(30,41,59,.92); color:#fff; }
+      /* ---- 데스크톱 100% 완전 투명 홀로 펫 모드 (?pet=1 · PyQt6-WebEngine) ---- */
+      body.pet-mode, html.pet-mode { background:transparent !important; overflow:hidden !important; }
+      body.pet-mode .app { grid-template-columns:1fr !important; background:transparent !important; }
+      body.pet-mode .side { display:none !important; }
+      body.pet-mode .stage { background:transparent !important; background-image:none !important; width:100vw; height:100vh; border:none !important; }
+      body.pet-mode .stage::before, body.pet-mode .stage::after { display:none !important; }
+      body.pet-mode .bg-vid, body.pet-mode .bgsel, body.pet-mode .tint, body.pet-mode .fg-layer, body.pet-mode .props, body.pet-mode .fx, body.pet-mode .fxbar, body.pet-mode #stageCtrlToggle, body.pet-mode #nametag { display:none !important; }
+      body.pet-mode .char { cursor:grab; filter:none !important; }
+      #petHud { display:none; position:fixed; left:10px; right:10px; bottom:10px; z-index:90; flex-direction:column; gap:6px; pointer-events:none; }
+      body.pet-mode #petHud { display:flex; }
+      #petBubble { display:none; align-self:center; max-width:94%; background:rgba(15,18,28,.86); color:#f8fafc; border:1px solid rgba(168,85,247,.55); border-radius:14px; padding:8px 12px; font-size:12.5px; line-height:1.45; box-shadow:0 4px 18px rgba(0,0,0,.55); backdrop-filter:blur(8px); pointer-events:auto; max-height:110px; overflow-y:auto; }
+      #petBar { display:flex; gap:5px; align-items:center; background:rgba(15,18,28,.78); border:1px solid rgba(255,255,255,.16); border-radius:999px; padding:4px 6px; backdrop-filter:blur(8px); pointer-events:auto; opacity:0.25; transition:opacity .2s; }
+      #petBar:hover, #petBar:focus-within { opacity:1; }
+      #petInput { flex:1; background:transparent; border:none; outline:none; color:#fff; font-size:12px; padding:3px 6px; min-width:0; }
+      #petBar button { background:#272d3f; color:#e2e8f0; border:none; border-radius:999px; padding:4px 7px; font-size:11.5px; cursor:pointer; flex-shrink:0; }
+      #petBar button:hover { background:#4c1d95; color:#fff; }
+      /* 홀로그램 셰이더 느낌 연출 (배경 사각형 없이 캐릭터 실루엣만 프레넬 테두리 발광 + 반투명) */
+      body.holo-fx #char, body.holo-fx #pet3dCanvas, body.holo-fx #pet2dMotionVid {
+        opacity: 0.90;
+        filter: drop-shadow(0 0 7px rgba(56, 189, 248, 0.80)) drop-shadow(0 0 18px rgba(168, 85, 247, 0.50)) saturate(1.15);
+      }
+      #holoScanlines { display:none !important; }
+      html.pet-mode, body.pet-mode { overflow:hidden !important; }
+      body.pet-mode #stage { width:100vw !important; height:100vh !important; overflow:hidden !important; }
+      body.pet-mode #char { left:0 !important; right:0 !important; width:100% !important; height:calc(100% - 48px) !important; }
+    </style>
+    <button id="stageCtrlToggle" type="button" onclick="$('stage').classList.toggle('clean-stage')" title="자세·의상·배경·성인 수동 패널 열기/숨기기">🎛️ 연출 패널</button>
+    <video id="bgVideo" class="bg-vid" loop autoplay muted playsinline hidden></video>
+    <div class="bgsel" id="bgsel"></div>
+    <canvas class="fx" id="fxDust"></canvas>
+    <div class="char" id="char"></div>
+    <video id="pet2dMotionVid" loop autoplay muted playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:11;display:none;pointer-events:none;"></video>
+    <canvas id="pet3dCanvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:12;display:none;pointer-events:none;"></canvas>
+    <div id="holoScanlines"></div>
+    <video id="i2vPlayer" class="i2v-vid" loop muted playsinline hidden></video>
+    <div class="fg-layer" id="fgLayer"></div>
+    <div class="props" id="props"></div>
+    <div class="tint day" id="tint"></div>
+    <canvas class="fx" id="fxRain"></canvas>
+    <div class="noart" id="noart" hidden>이 캐릭터는 아직 이미지가 없어요</div>
+    <div class="nametag" id="nametag"></div>
+    <div class="fxbar">
+      <div class="grp" id="stanceBar"></div>
+      <div class="grp" id="outfitBar"></div>
+      <div class="grp" id="adultBar"></div>
+      <div class="grp" id="emoBar"></div>
+      <div class="grp" id="tintBtns">
+        <button data-tint="day">낮</button><button data-tint="sunset">노을</button><button data-tint="night">밤</button>
+        <button id="dustBtn">✨</button><button id="rainBtn">🌧</button>
+        <button id="rhythmBtn" class="hot" title="성인·밀착 모션 리듬 세기 순환">💓리듬</button>
+        <button id="autoDirBtn" class="cyan" title="대화 맥락에 맞춰 배경·자세·의상·체위 자동 전환">🎬자동</button>
+      </div>
+      <div class="grp" id="propbar"></div>
+    </div>
+  </div>
+  <div class="side">
+    <div class="bar">
+      <select id="charSel" title="캐릭터"></select>
+      <select id="backendSel" title="대화 모델">
+        <option value="lmstudio">로컬 / OpenAI 호환</option>
+        <option value="claude">Claude API</option>
+      </select>
+      <select id="ttsEngineSel" title="음성(TTS) 엔진 선택">
+        <option value="qwentts">Qwen3 1.7B</option>
+        <option value="cosyvoice">CosyVoice 2 (XPU)</option>
+        <option value="gptsovits">SoVITS v4 48k (XPU)</option>
+      </select>
+      <button id="ttsBtn">🔊 음성</button>
+      <button id="llmCfgBtn" title="LLM 서버 연결 · 말하기 호흡 설정">⚙️ LLM</button>
+      <button id="resetBtn" title="기억 지우기">↺</button>
+      <button id="quitBtn" title="서버 끄기 (TTS 포함)">⏻ 끄기</button>
+      <span class="tag" id="modelTag"></span>
+    </div>
+    <div id="llmPanel" hidden style="padding:10px 12px;background:#141722;border-bottom:1px solid #262b3d;display:none;flex-direction:column;gap:7px;font-size:12px;">
+      <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+        <strong style="color:#9ef0fa">🔌 LLM 서버 연결:</strong>
+        <button type="button" onclick="applyLlmPreset('http://127.0.0.1:1234/v1')">LM Studio</button>
+        <button type="button" onclick="applyLlmPreset('http://127.0.0.1:8080/v1')">llama.cpp</button>
+        <button type="button" onclick="applyLlmPreset('http://127.0.0.1:11434/v1')">Ollama</button>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <input id="llmEp" type="text" placeholder="http://127.0.0.1:1234/v1 (LAN/외부 URL 가능)" style="flex:1;background:#0d1018;color:#fff;border:1px solid #2f364d;border-radius:6px;padding:5px 8px;font-size:12px;">
+        <button type="button" id="llmTestBtn" style="background:#1e3a5f;color:#bae6fd;border:1px solid #38bdf8;border-radius:6px;padding:5px 9px;cursor:pointer;">연결 테스트</button>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <input id="llmModel" list="llmModelList" type="text" placeholder="모델 ID (연결 테스트 시 목록 자동 채움)" style="flex:1;background:#0d1018;color:#fff;border:1px solid #2f364d;border-radius:6px;padding:5px 8px;font-size:12px;">
+        <datalist id="llmModelList"></datalist>
+        <input id="llmKey" type="password" placeholder="API Key (로컬은 비움)" style="width:130px;background:#0d1018;color:#fff;border:1px solid #2f364d;border-radius:6px;padding:5px 8px;font-size:12px;">
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;">
+        <label style="display:flex;align-items:center;gap:6px;color:#cbd5e1;">
+          💨 문장 호흡 간격: <input id="pauseSlider" type="range" min="0.1" max="1.2" step="0.05" value="0.52" style="width:100px;"> <span id="pauseVal">0.52초</span>
+        </label>
+        <button type="button" id="llmSaveBtn" style="background:#16a34a;color:#fff;border:none;border-radius:6px;padding:5px 12px;font-weight:700;cursor:pointer;">💾 저장·적용</button>
+      </div>
+      <div id="llmStatus" style="color:#94a3b8;font-size:11.5px;"></div>
+    </div>
+    <div class="log" id="log"></div>
+    <div class="input">
+      <button id="micBtn" type="button" title="마이크로 말하기 (한국어 실시간 음성 입력)" style="background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:0 12px;font-size:16px;cursor:pointer;">🎤</button>
+      <textarea id="text" placeholder="메시지 입력 또는 🎤 클릭 후 말하기 (Enter 보내기)"></textarea>
+      <button id="send">보내기</button>
+    </div>
+  </div>
+</div>
+<div id="petHud">
+  <div id="petBubble"></div>
+  <div id="petBar">
+    <button type="button" id="petMicBtn" title="마이크로 말하기">🎤</button>
+    <input id="petInput" type="text" placeholder="말 걸기 (Enter)">
+    <button type="button" id="petSendBtn">전송</button>
+    <button type="button" id="petHoloBtn" title="홀로그램 발광·스캔라인 연출 ON/OFF">✨</button>
+    <button type="button" id="petWalkBtn" title="바탕화면 작업표시줄 자율 산책 ON/OFF" style="display:none">🚶</button>
+    <button type="button" id="pet2dVidBtn" title="2D H3 투명 모션 루프 전환" style="display:none">🎬</button>
+    <button type="button" id="pet3dBtn" title="2D / 3D 홀로 펫 전환" style="display:none">🧊</button>
+    <button type="button" id="petWebBtn" title="전체 웹채팅 창으로 열기">🖥️</button>
+    <button type="button" id="petQuitBtn" title="펫 닫기">✕</button>
+  </div>
+</div>
+<script src="/vendor/three.min.js"></script>
+<script src="/vendor/GLTFLoader.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let S = null, emotion = "idle", speaking = false, layers = {};
+
+// ---------- 오디오 + 주파수 포먼트 분석 (4모음 아/어/이/오) ----------
+let ctx, analyser, buf, freqBuf, playHead = 0, activeSources = 0;
+function initAudio() {
+  if (ctx) return;
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  analyser = ctx.createAnalyser(); analyser.fftSize = 1024; analyser.smoothingTimeConstant = 0.55;
+  analyser.connect(ctx.destination);
+  buf = new Float32Array(analyser.fftSize);
+  freqBuf = new Uint8Array(analyser.frequencyBinCount);
+}
+async function playWav(b64) {
+  initAudio();
+  const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const audio = await ctx.decodeAudioData(bytes.buffer);
+  const src = ctx.createBufferSource(); src.buffer = audio; src.connect(analyser);
+  const t = Math.max(ctx.currentTime + 0.05, playHead);
+  const gap = (S && typeof S.pause_sec === "number") ? S.pause_sec : 0.52;
+  src.start(t); playHead = t + audio.duration + gap;
+  activeSources++; src.onended = () => { activeSources--; };
+}
+function stopAudio() { if (ctx) { ctx.close(); ctx = null; playHead = 0; activeSources = 0; } }
+
+// ---------- 상태 (자세 × 의상 5단계 매트릭스 + 성인 체위) ----------
+let idleKeys = [], idleKey = "neutral", nextIdle = 0, emoUntil = 0;
+let curOutfit = "signature", curStance = "stand", curAdult = ""; // curAdult 가 켜지면 성인·체위 스탠스 활성
+let rhythmMult = 1.0; // 0(정지), 0.6(약), 1.0(중), 1.6(강)
+const RHYTHM_STEPS = [1.0, 1.6, 0.5, 0.0];
+const RHYTHM_NAMES = { "1":"💓중", "1.6":"💓강", "0.5":"💓약", "0":"💓끔" };
+const BLINKABLE = new Set(["base", "neutral", "soft_smile", "smile", "tease", "pout", "surprise", "seductive"]);
+const EMO_LABELS = { idle:"기본", smile:"미소", tease:"장난", pout:"삐침", surprise:"당황", seductive:"유혹" };
+const BG_NAMES = { repair_shop:"1F 글리치 수리점", loft_bedroom:"2F 다락 침실", neon_alley:"네온 빗길 골목", cyber_bar:"지하 사이버 바" };
+const PROP_NAMES = { beer_can:"🍺 맥주캔", soldering_kit:"🔧 인두기", wine_glass:"와인", cocktail:"칵테일", coffee:"커피", roses:"장미", candle:"촛불", cat:"고양이" };
+const PROP_SPOT = { beer_can:"right:8%;bottom:4%;height:15%", soldering_kit:"left:6%;bottom:4%;height:16%" };
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("lc_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("lc_" + k, JSON.stringify(v)); } catch (e) {} },
+};
+const fx = {
+  tint: store.get("tint", "day"),
+  dust: store.get("dust", true),
+  rain: store.get("rain", false),
+  autoDir: store.get("autoDir", true),
+  props: store.get("props", []),
+};
+
+function buildLayers() {
+  teardownGL();
+  const c = $("char"); c.innerHTML = ""; layers = {};
+  const wrap = document.createElement("div"); wrap.className = "sway"; c.appendChild(wrap);
+  const sp = S.sprites;
+  const fallbackUrl = (sp.fullbody && sp.fullbody.body) || sp.idle;
+  if (fallbackUrl) {
+    const im = new Image(); im.src = fallbackUrl; im.className = "on"; wrap.appendChild(im); layers.idle_base = im;
+  }
+  $("noart").hidden = !!fallbackUrl;
+  curOutfit = "signature"; curStance = "stand"; curAdult = "";
+  if (sp.fullbody) {
+    idleKeys = Object.keys(sp.fullbody.idles || {});
+    idleKey = idleKeys.includes("neutral") ? "neutral" : (idleKeys[0] || "neutral");
+  }
+  buildBackgrounds(); buildForegrounds(); buildProps(); buildStageBars(); applyFx();
+  initGL();
+}
+
+let manualFg = null, curVid = "";
+function buildForegrounds() {
+  const fgl = $("fgLayer"); fgl.innerHTML = ""; manualFg = null;
+  const fgs = (S.sprites && S.sprites.foregrounds) || {};
+  for (const [fid, info] of Object.entries(fgs)) {
+    const im = new Image(); im.src = info.url; im.className = "fg-item"; im.dataset.k = fid; im.dataset.bind = info.stance_bind || "";
+    im.style.cssText = info.spot || "left:0;right:0;bottom:0;width:100%;height:25%";
+    fgl.appendChild(im);
+  }
+}
+function syncForegrounds() {
+  document.querySelectorAll("#fgLayer .fg-item").forEach(im => {
+    const show = manualFg !== null ? (manualFg === im.dataset.k) : (!curAdult && !curVid && im.dataset.bind && im.dataset.bind === curStance);
+    im.classList.toggle("show", !!show);
+  });
+}
+function toggleVideo(vidKey) {
+  const vp = $("i2vPlayer"), vids = (S.sprites && S.sprites.videos) || {};
+  if (!vidKey || curVid === vidKey || !vids[vidKey]) {
+    curVid = ""; vp.pause(); vp.hidden = true; $("char").style.opacity = "1";
+  } else {
+    curVid = vidKey; vp.src = vids[vidKey].url; vp.hidden = false; vp.play().catch(()=>{}); $("char").style.opacity = "0";
+  }
+  syncStageButtons(); syncForegrounds();
+}
+
+function buildBackgrounds() {
+  const sp = S.sprites, sel = $("bgsel"); sel.innerHTML = "";
+  const keys = Object.keys(sp.backgrounds || {});
+  const labels = sp.bg_labels || {};
+  keys.forEach(k => {
+    const b = document.createElement("button");
+    b.textContent = labels[k] || BG_NAMES[k] || k;
+    b.dataset.k = k;
+    b.onclick = () => setBg(k);
+    sel.appendChild(b);
+  });
+  if (keys.length) {
+    const saved = store.get("bg_" + S.char, null);
+    setBg(keys.includes(saved) ? saved : keys[0], true);
+  }
+}
+function setBg(k, quiet) {
+  if (!S.sprites.backgrounds || !S.sprites.backgrounds[k]) return;
+  $("stage").style.backgroundImage = `url("${S.sprites.backgrounds[k]}")`;
+  const bv = $("bgVideo"), vids = (S.sprites && S.sprites.videos) || {}, bgVid = vids["bg__" + k];
+  if (bv) {
+    if (bgVid && bgVid.url) {
+      bv.src = bgVid.url; bv.hidden = false; bv.play().catch(()=>{});
+    } else {
+      bv.pause(); bv.hidden = true; bv.removeAttribute("src");
+    }
+  }
+  document.querySelectorAll(".bgsel button").forEach(x => x.classList.toggle("on", x.dataset.k === k));
+  store.set("bg_" + S.char, k);
+  if (!quiet && (k === "neon_alley" || k === "loft_bedroom")) { fx.rain = true; store.set("rain", true); applyFx(); }
+}
+
+function buildProps() {
+  const layer = $("props"), bar = $("propbar"); layer.innerHTML = ""; bar.innerHTML = "";
+  const labels = S.sprites.prop_labels || {};
+  for (const [k, u] of Object.entries(S.sprites.props || {})) {
+    const im = new Image(); im.src = u; im.alt = ""; im.className = "prop " + k; im.dataset.k = k;
+    im.style.cssText = PROP_SPOT[k] || "right:6%;bottom:4%;height:16%"; layer.appendChild(im);
+    const b = document.createElement("button"); b.textContent = labels[k] || PROP_NAMES[k] || k; b.dataset.k = k;
+    b.onclick = () => { fx.props = fx.props.includes(k) ? fx.props.filter(x => x !== k) : [...fx.props, k]; store.set("props", fx.props); applyFx(); };
+    bar.appendChild(b);
+  }
+}
+
+function buildStageBars() {
+  const sb = $("stanceBar"), ob = $("outfitBar"), ab = $("adultBar"), eb = $("emoBar");
+  sb.innerHTML = ""; ob.innerHTML = ""; ab.innerHTML = ""; eb.innerHTML = "";
+  const full = S.sprites.fullbody;
+  if (!full) return;
+
+  if (full.stances && Object.keys(full.stances).length > 0) {
+    const sp = document.createElement("span"); sp.className = "glbl"; sp.textContent = "💃"; sb.appendChild(sp);
+    for (const [k, info] of Object.entries(full.stances)) {
+      const b = document.createElement("button"); b.textContent = info.label || k; b.dataset.k = k;
+      b.onclick = () => selectMatrix(k, curOutfit);
+      sb.appendChild(b);
+    }
+  }
+  if (full.outfit_defs && full.outfit_defs.length > 0) {
+    const sp = document.createElement("span"); sp.className = "glbl"; sp.textContent = "👗"; ob.appendChild(sp);
+    for (const o of full.outfit_defs) {
+      const b = document.createElement("button"); b.textContent = o.label.replace(/^[①②③④⑤]\s*/, ""); b.dataset.k = o.id;
+      b.onclick = () => selectMatrix(curStance, o.id);
+      ob.appendChild(b);
+    }
+  }
+  if (full.adults && Object.keys(full.adults).length > 0) {
+    const sp = document.createElement("span"); sp.className = "glbl"; sp.textContent = "🔥"; ab.appendChild(sp);
+    for (const [aid, info] of Object.entries(full.adults)) {
+      const b = document.createElement("button"); b.className = "hot";
+      b.textContent = (info.label || aid).replace(/^🔥\s*[^·]+·\s*/, "");
+      b.title = info.label || aid;
+      b.dataset.k = aid;
+      b.onclick = () => selectAdult(aid);
+      ab.appendChild(b);
+    }
+  }
+  const emos = ["idle", ...Object.keys(full.expression || {})];
+  if (emos.length > 1) {
+    const sp = document.createElement("span"); sp.className = "glbl"; sp.textContent = "😊"; eb.appendChild(sp);
+    for (const e of emos) {
+      const b = document.createElement("button"); b.textContent = EMO_LABELS[e] || e; b.dataset.e = e;
+      b.onclick = () => setEmotion(e);
+      eb.appendChild(b);
+    }
+  }
+  const vids = (S.sprites && S.sprites.videos) || {};
+  if (Object.keys(vids).length > 0) {
+    for (const [vk, vinfo] of Object.entries(vids)) {
+      if (vk.startsWith("bg__")) continue;
+      const b = document.createElement("button"); b.className = "cyan"; b.textContent = vinfo.label || ("🎬" + vk);
+      b.dataset.vid = vk; b.onclick = () => toggleVideo(vk); ab.appendChild(b);
+    }
+  }
+  syncStageButtons(); syncForegrounds();
+}
+
+function syncStageButtons() {
+  const full = S.sprites && S.sprites.fullbody;
+  const stInfo = full && full.stances && full.stances[curStance];
+  document.querySelectorAll("#stanceBar button").forEach(b => b.classList.toggle("on", !curAdult && !curVid && b.dataset.k === curStance));
+  document.querySelectorAll("#outfitBar button").forEach(b => {
+    const hasCell = full && full.matrix && full.matrix[curStance] && full.matrix[curStance][b.dataset.k];
+    b.classList.toggle("on", !curAdult && !curVid && b.dataset.k === curOutfit);
+    b.style.opacity = (!curAdult && !curVid && (hasCell || (stInfo && stInfo.has_outfits))) ? "1" : "0.45";
+  });
+  document.querySelectorAll("#adultBar button").forEach(b => {
+    if (b.dataset.vid) b.classList.toggle("on", curVid === b.dataset.vid);
+    else b.classList.toggle("on", !curVid && curAdult === b.dataset.k);
+  });
+  document.querySelectorAll("#emoBar button").forEach(b => b.classList.toggle("on", b.dataset.e === emotion));
+  const chEl = $("char");
+  chEl.classList.toggle("adult-scene", !!curAdult);
+  ["stand","lean_workbench","sit_sofa","lie_bed","look_back"].forEach(st => {
+    chEl.classList.toggle("stance-" + st, !curAdult && !curVid && curStance === st);
+  });
+  syncForegrounds();
+}
+
+function resolveMatrixTex(stId, ofId) {
+  const full = S.sprites.fullbody;
+  const stMap = (full.matrix && full.matrix[stId]) || full.matrix.stand || {};
+  const chosenKey = stMap[ofId] ? ofId : (stMap.signature ? "signature" : Object.keys(stMap)[0]);
+  const texKey = `mtx_${stId}__${chosenKey}`;
+  const bmKey = `mtx_bm_${stId}__${chosenKey}`;
+  return {
+    body: glTex[texKey] || glTex.body_base,
+    bm: glTex[bmKey] || glBodyMaskTex,
+  };
+}
+
+function selectMatrix(stId, ofId) {
+  const full = S.sprites && S.sprites.fullbody;
+  if (!full) return;
+  if (curVid) { curVid = ""; const vp = $("i2vPlayer"); vp.pause(); vp.hidden = true; $("char").style.opacity = "1"; }
+  prevBodyTex = curBodyTex; bodyBlend = 0;
+  curAdult = "";
+  curStance = (full.stances && full.stances[stId]) ? stId : "stand";
+  curOutfit = ofId || curOutfit;
+  const pair = resolveMatrixTex(curStance, curOutfit);
+  curBodyTex = pair.body;
+  curBodyMaskTex = pair.bm;
+  const stInfo = full.stances[curStance] || full.stances.stand;
+  activeRig = (stInfo && stInfo.rig) || full.rig;
+  activeHeadMaskTex = glTex["stance_hm_" + curStance] || (curStance === "stand" ? glMaskTex : null);
+  slotKey = "";
+  syncStageButtons();
+}
+
+function selectAdult(aid) {
+  const full = S.sprites && S.sprites.fullbody;
+  if (!full || !full.adults || !full.adults[aid]) return;
+  if (curVid) { curVid = ""; const vp = $("i2vPlayer"); vp.pause(); vp.hidden = true; $("char").style.opacity = "1"; }
+  if (curAdult === aid) { selectMatrix(curStance, curOutfit); return; } // 한 번 더 누르면 일반 스탠스 복귀
+  prevBodyTex = curBodyTex; bodyBlend = 0;
+  curAdult = aid;
+  curBodyTex = glTex["adult_" + aid] || glTex.body_base;
+  curBodyMaskTex = glBodyMaskTex;
+  activeRig = {
+    mode: "fullbody", w: full.rig.w, h: full.rig.h,
+    box: [0.25, 0.08, 0.5, 0.45], head: [640, 800],
+    mouth: [0.5, 0.25], eyes: [0.5, 0.19], cheeks: [0.5, 0.22, 0.06],
+    face: [0.5, 0.22, 0.14, 0.14], chin: 0.30, neck: 0.36, scale: 1.0,
+    has_head: false, rhythm: full.adults[aid].rhythm || 0.75,
+  };
+  activeHeadMaskTex = null;
+  slotKey = "";
+  syncStageButtons();
+}
+
+function applyStageCue(cue) {
+  if (!fx.autoDir || !cue) return;
+  if (cue.bg) setBg(cue.bg, true);
+  if (cue.tint) { fx.tint = cue.tint; store.set("tint", fx.tint); }
+  if (typeof cue.rain === "boolean") { fx.rain = cue.rain; store.set("rain", fx.rain); }
+  if (cue.prop_on && !fx.props.includes(cue.prop_on) && S.sprites.props && S.sprites.props[cue.prop_on]) {
+    fx.props = [...fx.props, cue.prop_on]; store.set("props", fx.props);
+  }
+  if (cue.adult && S.sprites.fullbody && S.sprites.fullbody.adults && S.sprites.fullbody.adults[cue.adult]) {
+    selectAdult(cue.adult);
+  } else if (cue.stance || cue.outfit) {
+    selectMatrix(cue.stance || curStance, cue.outfit || curOutfit);
+  }
+  applyFx();
+}
+
+function applyFx() {
+  $("tint").className = "tint " + fx.tint;
+  document.querySelectorAll("#tintBtns button[data-tint]").forEach(b => b.classList.toggle("on", b.dataset.tint === fx.tint));
+  $("dustBtn").classList.toggle("on", fx.dust);
+  $("rainBtn").classList.toggle("on", fx.rain);
+  $("autoDirBtn").classList.toggle("on", fx.autoDir);
+  $("rhythmBtn").textContent = RHYTHM_NAMES[String(rhythmMult)] || "💓리듬";
+  $("rhythmBtn").classList.toggle("on", rhythmMult > 0);
+  document.querySelectorAll(".prop").forEach(im => im.classList.toggle("show", fx.props.includes(im.dataset.k)));
+  document.querySelectorAll("#propbar button").forEach(b => b.classList.toggle("on", fx.props.includes(b.dataset.k)));
+}
+document.querySelectorAll("#tintBtns button[data-tint]").forEach(b => b.onclick = () => { fx.tint = b.dataset.tint; store.set("tint", fx.tint); applyFx(); });
+$("dustBtn").onclick = () => { fx.dust = !fx.dust; store.set("dust", fx.dust); applyFx(); };
+$("rainBtn").onclick = () => { fx.rain = !fx.rain; store.set("rain", fx.rain); applyFx(); };
+$("autoDirBtn").onclick = () => { fx.autoDir = !fx.autoDir; store.set("autoDir", fx.autoDir); applyFx(); };
+$("rhythmBtn").onclick = () => {
+  const idx = (RHYTHM_STEPS.indexOf(rhythmMult) + 1) % RHYTHM_STEPS.length;
+  rhythmMult = RHYTHM_STEPS[idx];
+  applyFx();
+};
+
+function setEmotion(e) { emotion = e || "idle"; emoUntil = performance.now() + 60000; syncStageButtons(); if (typeof _update2dMotionClip === "function") _update2dMotionClip(emotion); }
+
+// ---------- 프레임 루프 & 4모음 가중치 ----------
+let blinkStart = -1, blinkDur = 155, nextBlink = performance.now() + 2500, lastSpeak = 0, smooth = 0, lastT = performance.now();
+let vowelW = [0, 0, 0, 0];
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+function updateVowels(dt, talkingNow) {
+  let gHalf = 0, gOpen = 0, gE = 0, gO = 0;
+  if (talkingNow && ctx && freqBuf) {
+    analyser.getByteFrequencyData(freqBuf);
+    const sr = ctx.sampleRate || 24000, binHz = sr / analyser.fftSize;
+    const band = (hz0, hz1) => {
+      const i0 = Math.max(1, Math.floor(hz0 / binHz)), i1 = Math.min(freqBuf.length - 1, Math.ceil(hz1 / binHz));
+      let sum = 0; for (let i = i0; i <= i1; i++) sum += freqBuf[i];
+      return sum / Math.max(1, i1 - i0 + 1) / 255;
+    };
+    const low = band(260, 820), mid = band(820, 1750), high = band(1750, 3400);
+    const amp = clamp(Math.sqrt(Math.max(0, smooth - 0.009) / 0.068), 0, 1);
+    if (amp > 0.04) {
+      const tot = low + mid + high + 1e-4;
+      const rLow = low / tot, rHigh = high / tot, rMid = mid / tot;
+      if (rLow > 0.50 && rHigh < 0.19) { gO = amp * 0.92; gHalf = amp * 0.25; }
+      else if (rHigh > 0.28) { gE = amp * 0.90; gHalf = amp * 0.25; }
+      else if (amp > 0.52 && rMid > 0.26) { gOpen = amp; gHalf = (1 - amp) * 0.5; }
+      else { gHalf = clamp(amp * 1.25, 0, 0.9); gOpen = Math.max(0, (amp - 0.42) * 1.1); }
+    }
+  }
+  const goals = [gHalf, gOpen, gE, gO];
+  for (let i = 0; i < 4; i++) {
+    const tau = goals[i] > vowelW[i] ? 0.032 : 0.085;
+    vowelW[i] += (goals[i] - vowelW[i]) * (1 - Math.exp(-dt / tau));
+  }
+}
+
+function tick(now) {
+  const dt = clamp((now - lastT) / 1000, 0.001, 0.1); lastT = now;
+  let level = 0;
+  if (ctx && activeSources > 0) {
+    analyser.getFloatTimeDomainData(buf);
+    let s = 0; for (const v of buf) s += v * v; level = Math.sqrt(s / buf.length);
+  }
+  smooth = smooth * 0.58 + level * 0.42;
+  speaking = activeSources > 0 && smooth > 0.01;
+  if (speaking) lastSpeak = now;
+  const talkingNow = activeSources > 0;
+  updateVowels(dt, talkingNow);
+
+  if (!talkingNow && emotion !== "idle" && now - lastSpeak > 4500 && now > emoUntil - 55000) { emotion = "idle"; syncStageButtons(); }
+  if (now > nextBlink) {
+    blinkStart = now; blinkDur = 145 + Math.random() * 35;
+    nextBlink = now + (Math.random() < 0.18 ? 270 : 2700 + Math.random() * 3900);
+  }
+  if (glOn) { try { glFrame(now, dt, talkingNow); } catch (e) { console.warn("WebGL 전환:", e); teardownGL(); } }
+  if (typeof _apply2dActionMotion === "function") _apply2dActionMotion(now, talkingNow);
+  requestAnimationFrame(tick);
+}
+
+// ---------- 멀티 스탠스 × 의상 매트릭스 + 성인 리듬 2.5D WebGL 엔진 ----------
+let glOn = false, gl = null, glCv = null, glProg = null, glU = {}, glTex = {}, glMaskTex = null, glBodyMaskTex = null, glRig = null, glToken = 0;
+let activeRig = null, activeHeadMaskTex = null, curBodyTex = null, prevBodyTex = null, curBodyMaskTex = null, bodyBlend = 1;
+let slotKey = "", curSlot = null, prevSlot = null, slotBlend = 1, eyeClosedV = 0, eyeHalfV = 0, blushV = 0;
+let look = [0, 0], lookGoal = [0, 0], lookWanderAt = 0, pointerAt = -1e9;
+window.addEventListener("pointermove", e => {
+  const r = $("stage").getBoundingClientRect();
+  lookGoal = [clamp((e.clientX - (r.left + r.width / 2)) / (r.width / 2), -1, 1), clamp((e.clientY - (r.top + r.height * 0.35)) / (r.height / 2), -1, 1)];
+  pointerAt = performance.now();
+});
+
+const GL_VS = `attribute vec2 a; varying vec2 v;
+void main() { v = vec2(a.x * .5 + .5, .5 - a.y * .5); gl_Position = vec4(a, 0., 1.); }`;
+
+const GL_FS_FULL = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v;
+uniform sampler2D b0, b1, mHalf, mOpen, mE, mO, eClosed, eHalf, mask, body0, body1, bm;
+uniform vec4 uVowel;
+uniform float uEyeClosed, uEyeHalf, uBlend, uBodyBlend, uHasHead, uBlush, uRhythm;
+uniform float uTime, uBreath, uHairAmp, uHeadRot, uChin, uNeck, uScale;
+uniform vec2 uHeadShift, uLook, uPivot;
+uniform vec3 uCheek;
+uniform vec4 uFace, uBox;
+const float ASP = 0.6842;
+
+vec2 warp(vec2 p) {
+  // 성인·체위 리듬 모션: 골반·바스트 중심의 유기적인 상하 바운스 & 텐션 웨이브
+  if (uRhythm > 0.01) {
+    float freq = 2.5 + uRhythm * 1.6;
+    float wave = sin(uTime * freq);
+    float thrust = pow(0.5 + 0.5 * wave, 1.5) - 0.45;
+    float midWeight = smoothstep(0.08, 0.38, p.y) * (1.0 - smoothstep(0.82, 0.99, p.y));
+    p.y += thrust * 0.0135 * uRhythm * midWeight;
+    float bounce = sin(uTime * freq - 0.55) * smoothstep(0.18, 0.42, p.y) * (1.0 - smoothstep(0.52, 0.72, p.y));
+    p.y += bounce * 0.0055 * uRhythm;
+    p.x += sin(uTime * freq * 0.5) * 0.0022 * uRhythm * midWeight;
+  }
+  float chest = smoothstep(uNeck, uNeck + 0.04, p.y) * (1.0 - smoothstep(uNeck + 0.14, uNeck + 0.28, p.y));
+  p.y += uBreath * 0.0046 * uScale * chest;
+  p.x += sin(uTime * 0.62) * 0.0013 * (1.0 - v.y);
+  float hw = 1.0 - smoothstep(uChin, uNeck + 0.025, p.y);
+  vec2 q = (p - uPivot) * vec2(ASP, 1.0);
+  float a = -uHeadRot * hw;
+  q = vec2(cos(a) * q.x - sin(a) * q.y, sin(a) * q.x + cos(a) * q.y);
+  p = uPivot + q / vec2(ASP, 1.0) - uHeadShift * uScale * hw;
+  float dark = texture2D(bm, v).r;
+  float dx = abs(v.x - uFace.x);
+  float sw = dark * smoothstep(uChin - 0.02, uChin + 0.03, v.y) * (1.0 - smoothstep(uChin + 0.18, uChin + 0.35, v.y))
+           * smoothstep(uFace.z * 0.65, uFace.z * 1.18, dx);
+  p.x += sin(uTime * 1.38 + v.y * 22.0 + v.x * 9.0) * uHairAmp * uScale * sw;
+  float d = length((v - uFace.xy) / uFace.zw);
+  float fm = 1.0 - smoothstep(0.5, 1.0, d);
+  p += vec2(uLook.x * 0.0068, uLook.y * 0.0044) * uScale * fm;
+  return p;
+}
+
+vec3 blendMouth(vec3 base, vec2 hu, float mm) {
+  float wSum = uVowel.x + uVowel.y + uVowel.z + uVowel.w;
+  if (wSum < 0.005 || mm < 0.005) return base;
+  vec3 cH = texture2D(mHalf, hu).rgb;
+  vec3 cO = texture2D(mOpen, hu).rgb;
+  vec3 cE = texture2D(mE, hu).rgb;
+  vec3 cU = texture2D(mO, hu).rgb;
+  vec3 target = (cH * uVowel.x + cO * uVowel.y + cE * uVowel.z + cU * uVowel.w) / max(wSum, 0.0001);
+  return mix(base, target, clamp(wSum, 0.0, 1.0) * mm);
+}
+
+void main() {
+  vec2 s = warp(v);
+  vec4 bd = texture2D(body1, s);
+  if (uBodyBlend < 0.999) bd = mix(texture2D(body0, s), bd, uBodyBlend);
+  vec3 col = bd.rgb;
+
+  if (uHasHead > 0.5) {
+    vec2 hu = (s - uBox.xy) / uBox.zw;
+    float inb = step(0.0, hu.x) * step(hu.x, 1.0) * step(0.0, hu.y) * step(hu.y, 1.0);
+    vec3 mk = texture2D(mask, hu).rgb * inb;
+    float fmk = max(mk.b, max(mk.r, mk.g));
+    vec3 baseFace = mix(texture2D(b0, hu).rgb, texture2D(b1, hu).rgb, uBlend);
+    vec3 f = blendMouth(baseFace, hu, mk.r);
+    f = mix(f, texture2D(eHalf, hu).rgb, mk.g * uEyeHalf);
+    f = mix(f, texture2D(eClosed, hu).rgb, mk.g * uEyeClosed);
+    col = mix(col, f * bd.a, fmk);
+  }
+
+  if (uBlush > 0.01 && bd.a > 0.2) {
+    vec2 lc = vec2(uCheek.x - uCheek.z * 0.95, uCheek.y);
+    vec2 rc = vec2(uCheek.x + uCheek.z * 0.95, uCheek.y);
+    float bl = exp(-dot(s - lc, s - lc) / (uCheek.z * uCheek.z * 0.55))
+             + exp(-dot(s - rc, s - rc) / (uCheek.z * uCheek.z * 0.55));
+    col = mix(col, col * vec3(1.06, 0.84, 0.87) + vec3(0.07, 0.0, 0.015) * bd.a, clamp(bl * uBlush * 0.48, 0.0, 0.42));
+  }
+
+  float inside = step(0.0, s.x) * step(s.x, 1.0) * step(0.0, s.y) * step(s.y, 1.0);
+  gl_FragColor = vec4(col, bd.a) * inside;
+}`;
+
+function glCompile(g, type, src) {
+  const sh = g.createShader(type); g.shaderSource(sh, src); g.compileShader(sh);
+  if (!g.getShaderParameter(sh, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(sh));
+  return sh;
+}
+function teardownGL() {
+  glToken++;
+  if (gl) { for (const t of Object.values(glTex)) gl.deleteTexture(t); }
+  glTex = {}; glMaskTex = null; glBodyMaskTex = null; activeHeadMaskTex = null; curBodyTex = prevBodyTex = curBodyMaskTex = null;
+  glOn = false; gl = null; glProg = null; slotKey = ""; curSlot = prevSlot = null;
+  if (glCv && glCv.parentNode) glCv.parentNode.removeChild(glCv);
+  glCv = null; $("char").classList.remove("gl");
+}
+
+async function initGL() {
+  teardownGL();
+  const sp = S.sprites, full = sp.fullbody;
+  if (!full) return;
+  const tok = glToken;
+  try {
+    const rig = full.rig;
+    const cv = document.createElement("canvas"); cv.className = "glcv"; cv.width = rig.w; cv.height = rig.h;
+    const g = cv.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false });
+    if (!g || g.getParameter(g.MAX_TEXTURE_IMAGE_UNITS) < 12) return;
+    const prog = g.createProgram();
+    g.attachShader(prog, glCompile(g, g.VERTEX_SHADER, GL_VS));
+    g.attachShader(prog, glCompile(g, g.FRAGMENT_SHADER, GL_FS_FULL));
+    g.linkProgram(prog);
+    if (!g.getProgramParameter(prog, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(prog));
+    g.useProgram(prog);
+    const buf2 = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, buf2);
+    g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW);
+    const loc = g.getAttribLocation(prog, "a"); g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
+
+    const samplers = ["b0", "b1", "mHalf", "mOpen", "mE", "mO", "eClosed", "eHalf", "mask", "body0", "body1", "bm"];
+    const uniforms = [...samplers, "uVowel", "uEyeClosed", "uEyeHalf", "uBlend", "uBodyBlend", "uHasHead", "uBlush", "uRhythm",
+                      "uTime", "uBreath", "uHairAmp", "uHeadRot", "uChin", "uNeck", "uScale", "uHeadShift", "uLook", "uPivot", "uCheek", "uFace", "uBox"];
+    const U = {};
+    for (const n of uniforms) U[n] = g.getUniformLocation(prog, n);
+    samplers.forEach((n, i) => g.uniform1i(U[n], i));
+
+    const mk = (img, premult) => {
+      const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t);
+      g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, premult);
+      g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL, premult ? g.BROWSER_DEFAULT_WEBGL : g.NONE);
+      g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, img);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
+      return t;
+    };
+
+    const imgs = {}, rawMasks = {};
+    const add = (n, u, isMask = false) => { if (!u) return; const im = new Image(); im.src = u; if (isMask) rawMasks[n] = im; else imgs[n] = im; };
+    add("body_base", full.body);
+    add("idle_base", (full.idles || {}).neutral || Object.values(full.idles || {})[0]);
+    for (const [k, u] of Object.entries(full.idles || {})) add("idle_" + k, u);
+    for (const [k, u] of Object.entries(full.expression || {})) add("e_" + k, u);
+    for (const [k, u] of Object.entries(full.mouth || {})) add("m_" + k, u);
+
+    // [자세 × 의상] 매트릭스 전체 텍스처 로드
+    for (const [stId, oMap] of Object.entries(full.matrix || {})) {
+      for (const [ofId, cell] of Object.entries(oMap)) {
+        add(`mtx_${stId}__${ofId}`, cell.body);
+        add(`mtx_bm_${stId}__${ofId}`, cell.bodymask, true);
+      }
+    }
+    for (const [sid, st] of Object.entries(full.stances || {})) {
+      if (sid === "stand") continue;
+      if (st.headmask) add("stance_hm_" + sid, st.headmask, true);
+      if (st.base) add(`st_${sid}_base`, st.base);
+      for (const [mk2, mu] of Object.entries(st.mouth || {})) add(`st_${sid}_m_${mk2}`, mu);
+    }
+    for (const [aid, ad] of Object.entries(full.adults || {})) {
+      add("adult_" + aid, ad.body);
+    }
+    add("headmask_main", full.headmask, true);
+    add("bodymask_main", full.bodymask, true);
+
+    await Promise.all([...Object.values(imgs), ...Object.values(rawMasks)].map(im => (im.decode ? im.decode().catch(() => {}) : null)));
+    if (tok !== glToken) return;
+
+    const tex = {};
+    for (const [name, im] of Object.entries(imgs)) if (im.complete && im.naturalWidth) tex[name] = mk(im, true);
+    for (const [name, im] of Object.entries(rawMasks)) if (im.complete && im.naturalWidth) tex[name] = mk(im, false);
+    if (!tex.idle_base || !tex.body_base || !tex.headmask_main || !tex.bodymask_main) throw new Error("필수 텍스처 누락");
+
+    cv.addEventListener("webglcontextlost", e => { e.preventDefault(); teardownGL(); });
+    gl = g; glCv = cv; glProg = prog; glU = U; glTex = tex;
+    glMaskTex = tex.headmask_main; glBodyMaskTex = tex.bodymask_main;
+    glRig = rig; activeRig = rig; activeHeadMaskTex = glMaskTex;
+    const initPair = resolveMatrixTex("stand", "signature");
+    curBodyTex = initPair.body; prevBodyTex = curBodyTex; curBodyMaskTex = initPair.bm;
+    glOn = true;
+    $("char").appendChild(cv); $("char").classList.add("gl");
+  } catch (e) { console.warn("WebGL 엔진 시작 실패:", e); if (tok === glToken) teardownGL(); }
+}
+
+function makeSlot(emo) {
+  const T = n => glTex[n] || null;
+  if (curAdult) {
+    const fb = T("idle_base");
+    return { b: fb, mHalf: fb, mOpen: fb, mE: fb, mO: fb, eClosed: fb, eHalf: fb, blink: false };
+  }
+  if (curStance !== "stand") {
+    const sb = T(`st_${curStance}_base`) || T("idle_base");
+    const mh = T(`st_${curStance}_m_mouth_half`) || sb;
+    const mo = T(`st_${curStance}_m_mouth_open`) || mh;
+    const ec = T(`st_${curStance}_m_eyes_closed`) || sb;
+    return { b: sb, mHalf: mh, mOpen: mo, mE: mh, mO: mo, eClosed: ec, eHalf: sb, blink: !!T(`st_${curStance}_m_eyes_closed`) };
+  }
+  const base0 = T("idle_base");
+  const b = emo !== "idle" ? (T("e_" + emo) || base0) : (T("idle_" + idleKey) || base0);
+  const mHalf = T("m_mouth_half") || b;
+  const mOpen = T("m_mouth_open") || mHalf;
+  const mE = T("m_mouth_e") || mHalf;
+  const mO = T("m_mouth_o") || mOpen;
+  const eClosed = T("m_eyes_closed") || b;
+  const eHalf = T("m_eyes_half") || b;
+  return { b, mHalf, mOpen, mE, mO, eClosed, eHalf, blink: BLINKABLE.has(emo === "idle" ? idleKey : emo) };
+}
+
+function glFrame(now, dt, talkingNow) {
+  const t = now / 1000;
+  const key = curAdult + "|" + curStance + "|" + emotion + "|" + (emotion === "idle" ? idleKey : "");
+  if (key !== slotKey) { prevSlot = curSlot; curSlot = makeSlot(emotion); slotKey = key; slotBlend = prevSlot ? 0 : 1; }
+  slotBlend = Math.min(1, slotBlend + dt / 0.24);
+  bodyBlend = Math.min(1, bodyBlend + dt / 0.32);
+
+  let cGoal = 0, hGoal = (emotion === "seductive" ? 0.28 : 0);
+  if (blinkStart > 0 && curSlot.blink) {
+    const p = (now - blinkStart) / blinkDur;
+    if (p >= 0 && p <= 1) {
+      const bell = Math.sin(p * Math.PI);
+      cGoal = bell > 0.55 ? (bell - 0.55) / 0.45 : 0;
+      hGoal = Math.max(hGoal, bell <= 0.55 ? bell / 0.55 : (1 - cGoal) * 0.7);
+    }
+  }
+  eyeClosedV += (cGoal - eyeClosedV) * (1 - Math.exp(-dt / 0.025));
+  eyeHalfV += (hGoal - eyeHalfV) * (1 - Math.exp(-dt / 0.04));
+
+  const blushGoal = curAdult ? 0.55 : ((emotion === "pout" || emotion === "surprise") ? 0.85 : (emotion === "seductive" ? 0.65 : 0));
+  blushV += (blushGoal - blushV) * (1 - Math.exp(-dt / 0.45));
+
+  if (now - pointerAt > 5000 && now > lookWanderAt) { lookGoal = [(Math.random() - .5) * .8, (Math.random() - .5) * .45]; lookWanderAt = now + 3000 + Math.random() * 3500; }
+  const k = 1 - Math.exp(-dt / 0.28);
+  look[0] += (lookGoal[0] - look[0]) * k; look[1] += (lookGoal[1] - look[1]) * k;
+  const lv = clamp(smooth * 6, 0, 1);
+  const headRot = 0.010 * Math.sin(t * .45) + 0.006 * Math.sin(t * 1.1 + 1.7) + look[0] * 0.032 + lv * 0.004 * Math.sin(t * 6);
+  const shift = [look[0] * 0.004 + 0.003 * Math.sin(t * .6), look[1] * 0.003 + lv * 0.0025 * Math.sin(t * 5.5 + 1)];
+  const hair = 0.0035 + 0.003 * Math.sin(t * .35) ** 2 + lv * 0.0075;
+  const breath = Math.sin(t * 6.2832 / 4.3);
+
+  const R = activeRig || glRig, g = gl, U = glU;
+  const hasHead = !curAdult && (R.has_head !== false) && !!activeHeadMaskTex && (curStance === "stand" || !!glTex[`st_${curStance}_base`]);
+  const effRhythm = curAdult ? ((R.rhythm || 0.75) * rhythmMult) : (curOutfit === "nude" && rhythmMult > 1.2 ? 0.25 : 0.0);
+
+  g.viewport(0, 0, glCv.width, glCv.height); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
+  const p0 = prevSlot || curSlot;
+  const units = [
+    p0.b, curSlot.b, curSlot.mHalf, curSlot.mOpen, curSlot.mE, curSlot.mO,
+    curSlot.eClosed, curSlot.eHalf, activeHeadMaskTex || glMaskTex,
+    prevBodyTex || curBodyTex, curBodyTex, curBodyMaskTex || glBodyMaskTex
+  ];
+  units.forEach((tx, i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, tx); });
+
+  g.uniform4f(U.uVowel, vowelW[0], vowelW[1], vowelW[2], vowelW[3]);
+  g.uniform1f(U.uEyeClosed, eyeClosedV);
+  g.uniform1f(U.uEyeHalf, eyeHalfV);
+  g.uniform1f(U.uBlend, prevSlot ? slotBlend : 1);
+  g.uniform1f(U.uBodyBlend, prevBodyTex ? bodyBlend : 1);
+  g.uniform1f(U.uHasHead, hasHead ? 1.0 : 0.0);
+  g.uniform1f(U.uBlush, blushV);
+  g.uniform1f(U.uRhythm, effRhythm);
+  g.uniform1f(U.uTime, t); g.uniform1f(U.uBreath, breath); g.uniform1f(U.uHairAmp, hair); g.uniform1f(U.uHeadRot, headRot);
+  g.uniform1f(U.uChin, R.chin); g.uniform1f(U.uNeck, R.neck);
+  g.uniform2f(U.uHeadShift, shift[0], shift[1]); g.uniform2f(U.uLook, look[0], look[1]); g.uniform2f(U.uPivot, R.face[0], R.neck);
+  const chk = R.cheeks || [R.face[0], (R.eyes[1] + R.mouth[1]) * 0.5, 0.05];
+  g.uniform3f(U.uCheek, chk[0], chk[1], chk[2]);
+  g.uniform4f(U.uFace, R.face[0], R.face[1], R.face[2], R.face[3]);
+  g.uniform4f(U.uBox, R.box[0], R.box[1], R.box[2], R.box[3]);
+  g.uniform1f(U.uScale, R.scale || 1.0);
+  g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
+}
+
+// ---------- 분위기 효과 ----------
+const dust = Array.from({ length: 46 }, () => ({ x:Math.random(), y:Math.random(), r:1 + Math.random() * 2.6, vy:.00018 + Math.random() * .0004,
+  vx:(Math.random() - .5) * .00012, ph:Math.random() * 6.28, a:.25 + Math.random() * .45 }));
+const drops = Array.from({ length: 150 }, () => ({ x:Math.random() * 1.3 - .15, y:Math.random(), len:.02 + Math.random() * .03, v:.013 + Math.random() * .013 }));
+function sizeFx() {
+  const r = $("stage").getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+  for (const id of ["fxDust", "fxRain"]) { const cv = $(id); cv.width = r.width * d; cv.height = r.height * d; cv._d = d; }
+}
+window.addEventListener("resize", sizeFx);
+let lastFx = 0, dustCleared = false, rainCleared = false;
+function drawFx(now) {
+  requestAnimationFrame(drawFx);
+  if (now - lastFx < 33) return;
+  lastFx = now;
+  const dc = $("fxDust"), rc = $("fxRain");
+  if (fx.dust) {
+    const c = dc.getContext("2d"), w = dc.width, h = dc.height; c.clearRect(0, 0, w, h); dustCleared = false;
+    for (const p of dust) {
+      p.y -= p.vy * 2; p.x += p.vx * 2 + Math.sin(now / 2600 + p.ph) * .00006;
+      if (p.y < -.03) { p.y = 1.03; p.x = Math.random(); }
+      const a = p.a * (0.55 + 0.45 * Math.sin(now / 900 + p.ph));
+      const g = c.createRadialGradient(p.x * w, p.y * h, 0, p.x * w, p.y * h, p.r * dc._d * 3);
+      g.addColorStop(0, `rgba(255,228,175,${a})`); g.addColorStop(1, "rgba(255,228,175,0)");
+      c.fillStyle = g; c.beginPath(); c.arc(p.x * w, p.y * h, p.r * dc._d * 3, 0, 6.3); c.fill();
+    }
+  } else if (!dustCleared) { dc.getContext("2d").clearRect(0, 0, dc.width, dc.height); dustCleared = true; }
+  if (fx.rain) {
+    const c = rc.getContext("2d"), w = rc.width, h = rc.height; c.clearRect(0, 0, w, h); rainCleared = false;
+    c.strokeStyle = "rgba(185,220,255,.34)"; c.lineWidth = rc._d; c.beginPath();
+    for (const d of drops) {
+      d.y += d.v * 2; d.x -= d.v * .5;
+      if (d.y > 1.05) { d.y = -.05; d.x = Math.random() * 1.3 - .05; }
+      c.moveTo(d.x * w, d.y * h); c.lineTo((d.x - d.len * .25) * w, (d.y + d.len) * h);
+    }
+    c.stroke();
+  } else if (!rainCleared) { rc.getContext("2d").clearRect(0, 0, dc.width, dc.height); rainCleared = true; }
+}
+
+// ---------- 채팅 ----------
+function addMsg(cls, text) {
+  const d = document.createElement("div"); d.className = "msg " + cls; setMsg(d, text);
+  $("log").appendChild(d); $("log").scrollTop = 1e9; return d;
+}
+function setMsg(d, text) {
+  const esc = text.replace(/[&<>]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;" }[c]));
+  const html = esc
+    .replace(/\*\*([^*]+)\*\*/g, '<span class="act">✦ $1</span>')
+    .replace(/\*([^*]+)\*/g, '<span class="act">✦ $1</span>');
+  d.innerHTML = html;
+  if (document.body.classList.contains("pet-mode") && d.classList.contains("bot") && text.trim() && text !== "…") {
+    const b = $("petBubble");
+    b.innerHTML = html;
+    b.style.display = "block";
+    b.scrollTop = 1e9;
+    clearTimeout(window._petBubbleTimer);
+    window._petBubbleTimer = setTimeout(() => { if (!speaking) b.style.display = "none"; }, 12000);
+  }
+}
+async function send() {
+  const text = $("text").value.trim(); if (!text) return;
+  $("text").value = ""; $("send").disabled = true;
+  stopAudio(); initAudio();
+  addMsg("me", text);
+  const d = addMsg("bot", "…"); let full = "";
+  if (document.body.classList.contains("pet-mode")) {
+    $("petBubble").innerHTML = `<span style="color:#93c5fd">🗣️ ${text}</span><br><span style="color:#fde68a">💭 ${(S && S.name) || "캐릭터"} 생각 중...</span>`;
+    $("petBubble").style.display = "block";
+  }
+  try {
+    const r = await fetch("/api/chat", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ text }) });
+    const reader = r.body.getReader(); const dec = new TextDecoder(); let rest = "";
+    while (true) {
+      const { value, done } = await reader.read(); if (done) break;
+      rest += dec.decode(value, { stream:true });
+      const parts = rest.split("\n\n"); rest = parts.pop();
+      for (const p of parts) {
+        if (!p.startsWith("data: ")) continue;
+        const ev = JSON.parse(p.slice(6));
+        if (ev.t === "token") { full += ev.v; setMsg(d, full); $("log").scrollTop = 1e9; if (typeof triggerPetAction === "function" && ev.v.includes("*")) triggerPetAction(full); }
+        else if (ev.t === "audio") playWav(ev.b64);
+        else if (ev.t === "emotion") setEmotion(ev.v);
+        else if (ev.t === "stage") applyStageCue(ev.v);
+        else if (ev.t === "error") {
+          addMsg("sys", ev.v);
+          if (document.body.classList.contains("pet-mode")) {
+            $("petBubble").innerHTML = `<span style="color:#fca5a5">❌ ${ev.v}</span>`;
+            $("petBubble").style.display = "block";
+          }
+        }
+        else if (ev.t === "done" && ev.stats) $("modelTag").title = JSON.stringify(ev.stats);
+      }
+    }
+  } catch (e) { addMsg("sys", "연결 오류: " + e); }
+  $("send").disabled = false; $("text").focus();
+}
+
+async function loadState(st) {
+  S = st || await (await fetch("/api/state")).json();
+  $("charSel").innerHTML = S.chars.map(c => `<option value="${c}" ${c === S.char ? "selected" : ""}>${c}</option>`).join("");
+  $("backendSel").value = S.backend;
+  if ($("ttsEngineSel") && S.tts_engine) $("ttsEngineSel").value = S.tts_engine;
+  $("ttsBtn").textContent = S.tts ? "🔊 음성" : "🔇 음성";
+  $("modelTag").textContent = S.model;
+  $("nametag").innerHTML = `${S.name}<small>${S.backend === "claude" ? "Claude" : "로컬"} · ${S.model}</small>`;
+  if ($("petInput") && S.name) $("petInput").placeholder = `${S.name}에게 말 걸기 (Enter)`;
+  if (S.name) document.title = `${S.name} · 홀로 펫`;
+  if ($("llmEp") && S.endpoint) $("llmEp").value = S.endpoint;
+  if ($("llmModel") && S.model) $("llmModel").value = S.model;
+  if ($("pauseSlider") && typeof S.pause_sec === "number") {
+    $("pauseSlider").value = S.pause_sec;
+    $("pauseVal").textContent = `${S.pause_sec.toFixed(2)}초`;
+  }
+  emotion = "idle"; buildLayers();
+  if (typeof sync3dState === "function") sync3dState();
+}
+function applyLlmPreset(ep) {
+  $("llmEp").value = ep;
+  $("llmStatus").textContent = `프리셋 적용됨: ${ep} — [연결 테스트]를 눌러 모델을 불러오세요.`;
+}
+$("llmCfgBtn").onclick = () => {
+  const p = $("llmPanel");
+  const open = p.style.display === "flex";
+  p.style.display = open ? "none" : "flex";
+  p.hidden = open;
+};
+$("pauseSlider").oninput = e => { $("pauseVal").textContent = `${parseFloat(e.target.value).toFixed(2)}초`; };
+$("llmTestBtn").onclick = async () => {
+  $("llmStatus").textContent = "연결 확인 중...";
+  try {
+    const r = await fetch("/api/llm/test", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ endpoint: $("llmEp").value.trim(), api_key: $("llmKey").value.trim() }),
+    });
+    const j = await r.json();
+    if (!r.ok || j.error) { $("llmStatus").textContent = "❌ " + (j.error || "연결 실패"); return; }
+    const ms = j.models || [];
+    $("llmModelList").innerHTML = ms.map(m => `<option value="${m}">`).join("");
+    if (ms.length && !ms.includes($("llmModel").value)) $("llmModel").value = ms[0];
+    $("llmStatus").textContent = `✅ 연결 성공! 사용 가능 모델 ${ms.length}개 불러옴`;
+  } catch (e) { $("llmStatus").textContent = "❌ 오류: " + e; }
+};
+$("llmSaveBtn").onclick = async () => {
+  const body = {
+    endpoint: $("llmEp").value.trim(),
+    model: $("llmModel").value.trim(),
+    pause_sec: parseFloat($("pauseSlider").value),
+  };
+  if ($("llmKey").value.trim()) body.api_key = $("llmKey").value.trim();
+  const j = await setConfig(body);
+  if (j) $("llmStatus").textContent = `✅ 저장·적용 완료 (${j.endpoint} · ${j.model} · 호흡 ${j.pause_sec}초)`;
+};
+async function setConfig(body) {
+  const r = await fetch("/api/config", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(body) });
+  const j = await r.json(); if (j.error) { addMsg("sys", j.error); return; }
+  await loadState(j); return j;
+}
+$("charSel").onchange = async e => { const j = await setConfig({ char: e.target.value }); if (j) { $("log").innerHTML = ""; if (j.first_mes) addMsg("bot", j.first_mes); } };
+$("backendSel").onchange = e => setConfig({ backend: e.target.value });
+$("ttsEngineSel").onchange = async e => { addMsg("sys", `TTS 엔진 전환 중 (${e.target.value})... 첫 로딩은 15~35초 걸릴 수 있어요.`); await setConfig({ tts_engine: e.target.value, tts: true }); };
+$("ttsBtn").onclick = () => setConfig({ tts: !S.tts });
+$("resetBtn").onclick = async () => { const j = await setConfig({ reset:true }); if (j) { $("log").innerHTML = ""; if (j.first_mes) addMsg("bot", j.first_mes); } };
+$("quitBtn").onclick = async () => { if (!confirm("LiveChat 서버를 끌까요?")) return; await fetch("/api/shutdown", { method:"POST" }).catch(() => {}); document.body.innerHTML = "<div class='noart'>종료됨 — 창을 닫으셔도 됩니다</div>"; };
+$("send").onclick = send;
+$("text").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+// ---------- 100% 오프라인 로컬 한국어 음성 입력 (16kHz Float32 PCM 직접 캡처 + 실시간 음량 게이지 + faster-whisper) ----------
+(() => {
+  const btn = $("micBtn"), pBtn = $("petMicBtn"), pIn = $("petInput"), pBub = $("petBubble");
+  if (!btn) return;
+  let pcmChunks = [], stream = null, mCtx = null, procNode = null, recOn = false, srcRate = 48000;
+  const bars = ["▁","▂","▃","▄","▅","▆","▇","█"];
+  const setMicUi = (on, msg = "") => {
+    recOn = on;
+    btn.textContent = on ? "🔴" : "🎤"; btn.style.background = on ? "#dc2626" : "#1e293b";
+    if (pBtn) { pBtn.textContent = on ? "🔴" : "🎤"; pBtn.style.background = on ? "#dc2626" : "#272d3f"; }
+    if (msg && pBub && document.body.classList.contains("pet-mode")) { pBub.innerHTML = msg; pBub.style.display = "block"; }
+  };
+  function downsample16k(chunks, inRate) {
+    let total = 0; for (const c of chunks) total += c.length;
+    const merged = new Float32Array(total);
+    let off = 0; for (const c of chunks) { merged.set(c, off); off += c.length; }
+    if (inRate === 16000) return merged;
+    const ratio = inRate / 16000;
+    const outLen = Math.floor(merged.length / ratio);
+    const out = new Float32Array(outLen);
+    for (let i = 0; i < outLen; i++) out[i] = merged[Math.floor(i * ratio)];
+    return out;
+  }
+  async function toggleMic() {
+    if (recOn) {
+      recOn = false;
+      if (procNode) { try { procNode.disconnect(); } catch {} procNode = null; }
+      if (mCtx) { try { mCtx.close(); } catch {} mCtx = null; }
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+      setMicUi(false, '<span style="color:#fde68a">⏳ 목소리 전사 중...</span>');
+      const pcm16k = downsample16k(pcmChunks, srcRate);
+      pcmChunks = [];
+      try {
+        const r = await fetch("/api/stt", { method: "POST", body: pcm16k.buffer });
+        const j = await r.json();
+        if (!r.ok || j.error) { setMicUi(false, `<span style="color:#fca5a5">❌ ${j.error || "전사 실패"}</span>`); return; }
+        const txt = (j.text || "").trim();
+        if (!txt) { setMicUi(false, '<span style="color:#94a3b8">인식된 말이 없어요. 다시 말씀해주세요.</span>'); return; }
+        if (pBub && document.body.classList.contains("pet-mode")) { pBub.innerHTML = `<span style="color:#93c5fd">🗣️ ${txt}</span>`; pBub.style.display = "block"; }
+        $("text").value = txt;
+        if (pIn) pIn.value = "";
+        send();
+      } catch (err) { setMicUi(false, `<span style="color:#fca5a5">❌ 전사 오류: ${err}</span>`); }
+      return;
+    }
+    try {
+      stopAudio();
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mCtx = new (window.AudioContext || window.webkitAudioContext)();
+      srcRate = mCtx.sampleRate || 48000;
+      const src = mCtx.createMediaStreamSource(stream);
+      procNode = mCtx.createScriptProcessor(4096, 1, 1);
+      pcmChunks = [];
+      procNode.onaudioprocess = ev => {
+        if (!recOn) return;
+        const ch = ev.inputBuffer.getChannelData(0);
+        pcmChunks.push(new Float32Array(ch));
+        let peak = 0;
+        for (let i = 0; i < ch.length; i += 8) peak = Math.max(peak, Math.abs(ch[i]));
+        const lvl = Math.min(7, Math.floor(peak * 18));
+        const meter = bars[lvl].repeat(Math.max(1, lvl + 1));
+        if (pBub && document.body.classList.contains("pet-mode")) {
+          pBub.innerHTML = `<span style="color:#fda4af">🔴 녹음 중</span> <span style="color:#38bdf8;letter-spacing:2px">${meter}</span> <small style="color:#94a3b8">(🔴 클릭=전송)</small>`;
+          pBub.style.display = "block";
+        }
+      };
+      src.connect(procNode);
+      procNode.connect(mCtx.destination);
+      setMicUi(true, '<span style="color:#fda4af">🔴 녹음 중 (다시 누르면 전송)</span>');
+    } catch (err) {
+      setMicUi(false, `<span style="color:#fca5a5">❌ 마이크 접근 실패: ${err.message || err}</span>`);
+    }
+  }
+  btn.onclick = toggleMic;
+  if (pBtn) pBtn.onclick = toggleMic;
+})();
+// ---------- 데스크톱 투명 홀로 펫 모드 초기화 (?pet=1) ----------
+if (new URLSearchParams(location.search).get("pet") === "1") {
+  document.documentElement.classList.add("pet-mode");
+  document.body.classList.add("pet-mode");
+  $("char").classList.add("pywebview-drag-region");
+  $("stage").classList.add("pywebview-drag-region");
+  $("start").style.display = "none";
+  const petSend = () => {
+    const v = $("petInput").value.trim(); if (!v) return;
+    $("petInput").value = ""; $("text").value = v; send();
+  };
+  $("petSendBtn").onclick = petSend;
+  $("petInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); petSend(); } });
+  $("petWebBtn").onclick = () => {
+    if (window.holoPet) window.holoPet.openExternal("http://127.0.0.1:8765/");
+    else window.open("http://127.0.0.1:8765/", "_blank");
+  };
+  if ($("petHoloBtn")) $("petHoloBtn").onclick = () => {
+    const on = document.body.classList.toggle("holo-fx");
+    $("petHoloBtn").style.background = on ? "#0ea5e9" : "";
+  };
+  if ($("pet2dVidBtn")) $("pet2dVidBtn").onclick = () => toggle2dMotion();
+  if ($("pet3dBtn")) $("pet3dBtn").onclick = () => toggle3dMode();
+  $("petQuitBtn").onclick = async () => {
+    if (window.holoPet) {
+      window.holoPet.quit();
+    } else if (window.pywebview && window.pywebview.api && window.pywebview.api.close) {
+      window.pywebview.api.close();
+    } else {
+      await fetch("/api/shutdown", { method: "POST" }).catch(() => {});
+      window.close();
+    }
+  };
+
+  // Electron 투명 창 전용: 드래그 이동 + 빈 공간 클릭 통과 + 작업표시줄 자율 산책(발걸음 바운스+방향전환)
+  window._petWalk = { active: false, moving: false, dir: -1 };
+  if (window.holoPet) {
+    let dragging = false, lastSX = 0, lastSY = 0, walkPauseUntil = 0;
+    if ($("petWalkBtn")) {
+      $("petWalkBtn").style.display = "";
+      $("petWalkBtn").onclick = () => {
+        window._petWalk.active = !window._petWalk.active;
+        if (!window._petWalk.active) window._petWalk.moving = false;
+        $("petWalkBtn").style.background = window._petWalk.active ? "#10b981" : "";
+      };
+    }
+    window.addEventListener("mousedown", e => {
+      if (e.button !== 0 || e.target.closest("#petHud")) return;
+      dragging = true; lastSX = e.screenX; lastSY = e.screenY;
+    });
+    window.addEventListener("mousemove", e => {
+      if (dragging) {
+        const dx = e.screenX - lastSX, dy = e.screenY - lastSY;
+        if (dx || dy) { window.holoPet.moveBy(dx, dy); lastSX = e.screenX; lastSY = e.screenY; }
+        return;
+      }
+      const inHud = !!e.target.closest("#petHud");
+      const nx = e.clientX / Math.max(1, window.innerWidth);
+      const ny = e.clientY / Math.max(1, window.innerHeight);
+      const onChar = (nx >= 0.22 && nx <= 0.78 && ny >= 0.06 && ny <= 0.92);
+      window.holoPet.setIgnoreMouse(!(inHud || onChar));
+    });
+    window.addEventListener("mouseup", () => { dragging = false; });
+
+    setInterval(async () => {
+      const pw = window._petWalk;
+      if (!pw.active || dragging || speaking) { pw.moving = false; return; }
+      const now = performance.now();
+      if (now < walkPauseUntil) { pw.moving = false; return; }
+      const [b, wa] = await Promise.all([window.holoPet.getBounds(), window.holoPet.getScreenWorkArea()]);
+      if (!b || !wa) return;
+      if (b.x <= wa.x + 12) { pw.dir = 1; pw.moving = false; walkPauseUntil = now + 2200; return; }
+      if (b.x + b.width >= wa.x + wa.width - 12) { pw.dir = -1; pw.moving = false; walkPauseUntil = now + 2200; return; }
+      if (Math.random() < 0.012) { pw.moving = false; walkPauseUntil = now + 2600 + Math.random() * 2500; return; }
+      pw.moving = true;
+      window.holoPet.setPosition(b.x + pw.dir * 2.5, wa.y + wa.height - b.height - 6);
+    }, 33);
+  }
+}
+// ---------- 3D 투명 홀로 펫 뷰어 (PyQt6 투명창 WebGL 크래시 0% 순수 Canvas2D 3D 관절 렌더러 + 일반 브라우저 Three.js WebGL) ----------
+let _3dOn = false, _2dVidOn = false;
+let _3dMouseX = 0, _3dMouseY = 0, _3dLoadedChar = "";
+let _sw3d = null, _sw3dRaf = false, _sw3dT0 = performance.now();
+let _petAction = { kind: "", until: 0, start: 0 };
+let _a2d = { tx: 0, ty: 0, rot: 0, sx: 1, sy: 1, skx: 0 };
+
+function _apply2dActionMotion(now, talkingNow) {
+  if (_3dOn || _2dVidOn) return;
+  const ch = $("char");
+  if (!ch) return;
+  const t = now * 0.001;
+  // 기본 Live2D풍 미세 호흡 + 시선 기울기
+  let tx = 0, ty = Math.sin(t * 2.1) * 2.2, rot = Math.sin(t * 1.15) * 0.6;
+  let sx = 1.0, sy = 1.0 + Math.sin(t * 2.1) * 0.007, skx = Math.sin(t * 1.15) * 0.4;
+  if (emotion === "smile") { ty -= Math.abs(Math.sin(t * 4.8)) * 5.0; rot += Math.sin(t * 3.6) * 2.2; }
+  else if (emotion === "tease") { rot += Math.sin(t * 2.8) * 2.6; skx += Math.sin(t * 2.8) * 1.4; }
+  else if (emotion === "pout") { tx -= 6; rot -= 2.8; }
+  else if (emotion === "surprise") { ty -= 8; sx = 0.98; sy = 1.03; }
+  else if (emotion === "seductive") { sx = 1.045; sy = 1.045; ty += 5; }
+  // *행동 지문* 실시간 Live2D풍 탄성 안무!
+  if (_petAction.kind && now < _petAction.until) {
+    const dtA = (now - _petAction.start) * 0.001;
+    const ak = _petAction.kind;
+    if (ak === "look_up") { ty -= 6; sx = 1.05; sy = 1.06; rot += Math.sin(dtA * 3) * 1.5; }
+    else if (ak === "tilt") { rot += 5.5; skx += 1.6; }
+    else if (ak === "nod") { ty += Math.sin(dtA * 10.5) * 7.5; sy += Math.sin(dtA * 10.5) * 0.02; }
+    else if (ak === "shake") { tx += Math.sin(dtA * 12.0) * 9.0; rot += Math.sin(dtA * 12.0) * 2.8; }
+    else if (ak === "bow") { ty += 14; sy = 0.94; sx = 1.03; rot += 2.5; }
+    else if (ak === "hop") { const j = Math.abs(Math.sin(dtA * 7.5)); ty -= j * 22; sy = 1 + j * 0.04; sx = 1 - j * 0.025; }
+    else if (ak === "wiggle") { rot += Math.sin(dtA * 9.5) * 3.8; skx += Math.sin(dtA * 9.5) * 2.4; tx += Math.sin(dtA * 9.5) * 5; }
+    else if (ak === "lean_in") { sx = 1.11; sy = 1.11; ty += 10; }
+    else if (ak === "turn_away") { tx -= 14; rot -= 5.2; skx -= 2.2; }
+    else if (ak === "spin") { sx = Math.cos(dtA * 4.5); if (Math.abs(sx) < 0.15) sx = sx >= 0 ? 0.15 : -0.15; }
+  }
+  if (window._petWalk && window._petWalk.moving) {
+    // 아장아장 발걸음 바운스 + 진행 방향 몸 기울임
+    ty -= Math.abs(Math.sin(t * 9.5)) * 12.0;
+    rot += Math.sin(t * 9.5) * 4.5 + window._petWalk.dir * 2.5;
+    sx *= (window._petWalk.dir < 0 ? 1 : -1);
+  }
+  if (talkingNow && speaking) {
+    ty -= Math.abs(Math.sin(t * 10.0)) * 3.5;
+    sy += Math.sin(t * 10.0) * 0.012;
+  }
+  const k = 0.16;
+  _a2d.tx += (tx - _a2d.tx) * k; _a2d.ty += (ty - _a2d.ty) * k; _a2d.rot += (rot - _a2d.rot) * k;
+  _a2d.sx += (sx - _a2d.sx) * k; _a2d.sy += (sy - _a2d.sy) * k; _a2d.skx += (skx - _a2d.skx) * k;
+  ch.style.transformOrigin = "50% 88%";
+  ch.style.transform = `translate(${_a2d.tx.toFixed(1)}px, ${_a2d.ty.toFixed(1)}px) rotate(${_a2d.rot.toFixed(2)}deg) skewX(${_a2d.skx.toFixed(2)}deg) scale(${_a2d.sx.toFixed(3)}, ${_a2d.sy.toFixed(3)})`;
+}
+
+function triggerPetAction(text) {
+  if (!text) return;
+  const acts = (text.match(/\*([^*]{2,60})\*/g) || []).join(" ");
+  if (!acts) return;
+  const rules = [
+    ["spin",      /빙글|한\s*바퀴|돌아보|뒤돌아/],
+    ["bow",       /인사|고개를\s*숙|허리를\s*숙|꾸벅/],
+    ["hop",       /폴짝|펄쩍|뛰어|깡충|반갑|환호/],
+    ["lean_in",   /다가|가까이|속삭|기대|품에|안겨|입술|목덜미|코끝|밀착/],
+    ["turn_away", /고개를\s*돌|휙\s*돌|외면|피하|감춘|숨기/],
+    ["look_up",   /올려다|쳐다|바라보|눈을\s*반짝|빤히/],
+    ["shake",     /가로젓|도리도리|고개를\s*젓|아니라고/],
+    ["nod",       /끄덕|고개를\s*끄덕/],
+    ["tilt",      /갸웃|기울|고개를\s*기울/],
+    ["wiggle",    /꼬리|살랑|흔들|탁탁|귀가|쫑긋|파르르|쓰다듬|긁어|부빈/],
+  ];
+  for (const [kind, re] of rules) {
+    if (re.test(acts)) {
+      const now = performance.now();
+      _petAction = { kind, start: now, until: now + 3800 };
+      break;
+    }
+  }
+}
+
+window.addEventListener("mousemove", e => {
+  _3dMouseX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+  _3dMouseY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+});
+
+function _buildSw3dMesh(sceneObj) {
+  const box = new THREE.Box3().setFromObject(sceneObj);
+  const minY = box.min.y, h = Math.max(0.1, box.max.y - minY);
+  const verts = [], tris = [];
+  let vOff = 0;
+  const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  sceneObj.traverse(n => {
+    if (!n.isMesh || !n.geometry || !n.geometry.attributes.position) return;
+    n.updateMatrixWorld(true);
+    const g = n.geometry.clone();
+    g.applyMatrix4(n.matrixWorld);
+    const pos = g.attributes.position;
+    const col = g.attributes.color;
+    const matCol = (n.material && n.material.color) ? [n.material.color.r, n.material.color.g, n.material.color.b] : [0.85, 0.85, 0.88];
+    for (let i = 0; i < pos.count; i++) {
+      const x = -pos.getX(i), y = pos.getY(i), z = -pos.getZ(i);
+      const ny = (y - minY) / h;
+      const wHead = smooth(0.66, 0.78, ny);
+      const wSpine = smooth(0.35, 0.54, ny) * (1 - wHead);
+      const r = col ? Math.min(1, Math.pow(col.getX(i), 0.75)) : matCol[0];
+      const gr = col ? Math.min(1, Math.pow(col.getY(i), 0.75)) : matCol[1];
+      const b = col ? Math.min(1, Math.pow(col.getZ(i), 0.75)) : matCol[2];
+      verts.push(x, y, z, wSpine, wHead, r, gr, b);
+    }
+    const idx = g.index;
+    const fCount = idx ? idx.count / 3 : pos.count / 3;
+    const step = fCount > 6500 ? Math.ceil(fCount / 6000) : 1;
+    for (let f = 0; f < fCount; f += step) {
+      const a = (idx ? idx.getX(f * 3) : f * 3) + vOff;
+      const b = (idx ? idx.getX(f * 3 + 1) : f * 3 + 1) + vOff;
+      const c = (idx ? idx.getX(f * 3 + 2) : f * 3 + 2) + vOff;
+      tris.push(a, b, c);
+    }
+    vOff += pos.count;
+  });
+  return {
+    verts: new Float32Array(verts),
+    vCount: vOff,
+    tris: new Uint32Array(tris),
+    tCount: tris.length / 3,
+    minY, h,
+    px: new Float32Array(vOff),
+    py: new Float32Array(vOff),
+    pz: new Float32Array(vOff),
+    order: new Int32Array(tris.length / 3),
+    tz: new Float32Array(tris.length / 3),
+    state: { spX: 0, spY: 0, spZ: 0, hdX: 0, hdY: 0, hdZ: 0, bobY: 0, zoom: 1.0 },
+  };
+}
+
+function _drawSw3dFrame() {
+  if (!_3dOn || !_sw3d) { _sw3dRaf = false; return; }
+  requestAnimationFrame(_drawSw3dFrame);
+  const cvs = $("pet3dCanvas");
+  const rect = $("stage").getBoundingClientRect();
+  const W = Math.max(120, Math.floor(rect.width)), H = Math.max(120, Math.floor(rect.height));
+  if (cvs.width !== W || cvs.height !== H) { cvs.width = W; cvs.height = H; }
+  const ctx2 = cvs.getContext("2d");
+  ctx2.clearRect(0, 0, W, H);
+
+  const m = _sw3d, st = m.state;
+  const t = (performance.now() - _sw3dT0) * 0.001;
+  // 감정·발화·마우스 반응 3관절(골반/상체/머리) 모션 목표값
+  let spX = Math.sin(t * 2.0) * 0.04, spY = _3dMouseX * 0.22, spZ = Math.sin(t * 1.2) * 0.04;
+  let hdX = _3dMouseY * 0.14 + Math.sin(t * 2.2) * 0.04, hdY = _3dMouseX * 0.42, hdZ = Math.sin(t * 1.5) * 0.06;
+  let bobY = Math.sin(t * 2.2) * 0.025, zoom = 1.0;
+  if (emotion === "smile") { bobY += Math.abs(Math.sin(t * 5.2)) * 0.055; spX += 0.10; hdZ += Math.sin(t * 3.8) * 0.18; }
+  else if (emotion === "tease") { spZ += Math.sin(t * 3.0) * 0.12; hdZ -= Math.sin(t * 3.0) * 0.18; hdY += Math.sin(t * 3.0) * 0.22; }
+  else if (emotion === "pout") { spY -= 0.28; hdY -= 0.45; hdZ += 0.14; }
+  else if (emotion === "surprise") { bobY += 0.065; spX -= 0.12; zoom = 0.94; }
+  else if (emotion === "seductive") { spX += 0.16; hdX -= 0.12; zoom = 1.08; }
+  // *행동 지문* 실시간 안무 오버레이!
+  const nowMs = performance.now();
+  if (_petAction.kind && nowMs < _petAction.until) {
+    const dtA = (nowMs - _petAction.start) * 0.001;
+    const ak = _petAction.kind;
+    if (ak === "look_up") { hdX -= 0.26; spX += 0.08; zoom = 1.08; }
+    else if (ak === "tilt") { hdZ += 0.28; hdY += 0.12; }
+    else if (ak === "nod") { hdX += Math.sin(dtA * 10.0) * 0.26; }
+    else if (ak === "shake") { hdY += Math.sin(dtA * 11.0) * 0.36; }
+    else if (ak === "bow") { spX += 0.36; hdX += 0.18; }
+    else if (ak === "hop") { bobY += Math.abs(Math.sin(dtA * 7.5)) * 0.14; hdZ += Math.sin(dtA * 7.5) * 0.14; }
+    else if (ak === "wiggle") { spY += Math.sin(dtA * 9.0) * 0.22; spZ += Math.sin(dtA * 9.0) * 0.10; bobY += Math.abs(Math.sin(dtA * 9.0)) * 0.035; }
+    else if (ak === "lean_in") { spX += 0.22; hdX -= 0.16; zoom = 1.16; }
+    else if (ak === "turn_away") { spY -= 0.45; hdY -= 0.55; }
+    else if (ak === "spin") { spY += dtA * 3.8; }
+  }
+  if (window._petWalk && window._petWalk.moving) {
+    bobY += Math.abs(Math.sin(t * 9.5)) * 0.075;
+    spY = (window._petWalk.dir > 0 ? 0.55 : -0.55) + Math.sin(t * 9.5) * 0.12;
+    spZ += Math.sin(t * 9.5) * 0.09;
+    hdY = window._petWalk.dir * 0.25;
+  }
+  if (speaking) { hdX += Math.sin(t * 11.5) * 0.10; spX += Math.sin(t * 5.8) * 0.04; bobY += Math.abs(Math.sin(t * 9.5)) * 0.02; }
+  const k = 0.14;
+  st.spX += (spX - st.spX) * k; st.spY += (spY - st.spY) * k; st.spZ += (spZ - st.spZ) * k;
+  st.hdX += (hdX - st.hdX) * k; st.hdY += (hdY - st.hdY) * k; st.hdZ += (hdZ - st.hdZ) * k;
+  st.bobY += (bobY - st.bobY) * k; st.zoom += (zoom - st.zoom) * k;
+
+  const pivSpY = m.minY + m.h * 0.44, pivHdY = m.minY + m.h * 0.72;
+  const cSY = Math.cos(st.spY), sSY = Math.sin(st.spY), cSX = Math.cos(st.spX), sSX = Math.sin(st.spX), cSZ = Math.cos(st.spZ), sSZ = Math.sin(st.spZ);
+  const cHY = Math.cos(st.hdY), sHY = Math.sin(st.hdY), cHX = Math.cos(st.hdX), sHX = Math.sin(st.hdX), cHZ = Math.cos(st.hdZ), sHZ = Math.sin(st.hdZ);
+
+  const fov = Math.min(W, H) * 1.18 * st.zoom;
+  const camZ = 3.15, camY = m.minY + m.h * 0.50;
+  const cx = W * 0.5, cy = H * 0.52;
+  const v = m.verts, px = m.px, py = m.py, pz = m.pz;
+
+  for (let i = 0; i < m.vCount; i++) {
+    const o = i * 8;
+    let x = v[o], y = v[o + 1], z = v[o + 2];
+    const wSp = v[o + 3], wHd = v[o + 4];
+    if (wSp > 0.001 || wHd > 0.001) {
+      const ws = wSp + wHd;
+      let dy = y - pivSpY;
+      let rx = x * cSZ - dy * sSZ, ry = x * sSZ + dy * cSZ;
+      let ry2 = ry * cSX - z * sSX, rz2 = ry * sSX + z * cSX;
+      let rx3 = rx * cSY + rz2 * sSY, rz3 = -rx * sSY + rz2 * cSY;
+      x = x + (rx3 - x) * ws; y = y + (ry2 + pivSpY - y) * ws; z = z + (rz3 - z) * ws;
+    }
+    if (wHd > 0.001) {
+      let dy = y - pivHdY;
+      let rx = x * cHZ - dy * sHZ, ry = x * sHZ + dy * cHZ;
+      let ry2 = ry * cHX - z * sHX, rz2 = ry * sHX + z * cHX;
+      let rx3 = rx * cHY + rz2 * sHY, rz3 = -rx * sHY + rz2 * cHY;
+      x = x + (rx3 - x) * wHd; y = y + (ry2 + pivHdY - y) * wHd; z = z + (rz3 - z) * wHd;
+    }
+    y += st.bobY;
+    const dz = camZ - z;
+    const inv = fov / Math.max(0.4, dz);
+    px[i] = cx + x * inv;
+    py[i] = cy - (y - camY) * inv;
+    pz[i] = z;
+  }
+
+  // 가시 삼각형 필터링(백페이스 컬링) + 깊이 정렬(Painter's Algorithm)
+  const tris = m.tris, order = m.order, tz = m.tz;
+  let visN = 0;
+  for (let f = 0; f < m.tCount; f++) {
+    const a = tris[f * 3], b = tris[f * 3 + 1], c = tris[f * 3 + 2];
+    const ax = px[a], ay = py[a], bx = px[b], by = py[b], cx2 = px[c], cy2 = py[c];
+    if ((bx - ax) * (cy2 - ay) - (by - ay) * (cx2 - ax) >= 0) continue;
+    tz[f] = pz[a] + pz[b] + pz[c];
+    order[visN++] = f;
+  }
+  const sub = order.subarray(0, visN);
+  sub.sort((i1, i2) => tz[i1] - tz[i2]);
+
+  for (let k2 = 0; k2 < visN; k2++) {
+    const f = sub[k2];
+    const a = tris[f * 3], b = tris[f * 3 + 1], c = tris[f * 3 + 2];
+    const oa = a * 8, ob = b * 8, oc = c * 8;
+    // 간단한 법선 조명 (입체감)
+    const ux = v[ob] - v[oa], uy = v[ob + 1] - v[oa + 1], uz = v[ob + 2] - v[oa + 2];
+    const vx = v[oc] - v[oa], vy = v[oc + 1] - v[oa + 1], vz = v[oc + 2] - v[oa + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const nl = Math.hypot(nx, ny, nz) || 1;
+    const lit = 0.62 + 0.45 * Math.max(0, (nx * 0.28 + ny * 0.45 + nz * 0.85) / nl);
+    const rr = Math.min(255, ((v[oa + 5] + v[ob + 5] + v[oc + 5]) * 85 * lit) | 0);
+    const gg = Math.min(255, ((v[oa + 6] + v[ob + 6] + v[oc + 6]) * 85 * lit) | 0);
+    const bb = Math.min(255, ((v[oa + 7] + v[ob + 7] + v[oc + 7]) * 85 * lit) | 0);
+    const fillC = `rgb(${rr},${gg},${bb})`;
+    ctx2.fillStyle = fillC;
+    ctx2.strokeStyle = fillC;
+    ctx2.lineWidth = 0.6;
+    ctx2.beginPath();
+    ctx2.moveTo(px[a], py[a]);
+    ctx2.lineTo(px[b], py[b]);
+    ctx2.lineTo(px[c], py[c]);
+    ctx2.closePath();
+    ctx2.fill();
+    ctx2.stroke();
+  }
+}
+
+function _load3dModel(url, charKey) {
+  if (typeof THREE === "undefined" || !THREE.GLTFLoader) return;
+  if (_3dLoadedChar === charKey && _sw3d) {
+    if (!_sw3dRaf) { _sw3dRaf = true; requestAnimationFrame(_drawSw3dFrame); }
+    return;
+  }
+  _3dLoadedChar = charKey;
+  _sw3d = null;
+  const loader = new THREE.GLTFLoader();
+  const petUrl = (S && S.model_3d_pet) || url;
+  loader.load(petUrl + "?t=" + Date.now(), gltf => {
+    _sw3d = _buildSw3dMesh(gltf.scene);
+    console.log("[3D] SW3D_LOADED faces=" + _sw3d.tCount);
+    if (_3dOn && !_sw3dRaf) { _sw3dRaf = true; requestAnimationFrame(_drawSw3dFrame); }
+  }, undefined, err => console.error("[3D] GLB_ERR", err));
+}
+
+function toggle3dMode(force) {
+  if (!S || !S.has_3d) { _3dOn = false; return; }
+  _3dOn = (typeof force === "boolean") ? force : !_3dOn;
+  if (_3dOn && _2dVidOn) toggle2dMotion(false);
+  const cvs = $("pet3dCanvas");
+  const ch = $("char");
+  if (_3dOn) {
+    _load3dModel(S.model_3d, S.char);
+    cvs.style.display = "block";
+    ch.style.opacity = "0";
+    if ($("pet3dBtn")) $("pet3dBtn").style.background = "#0284c7";
+  } else {
+    cvs.style.display = "none";
+    ch.style.opacity = "1";
+    if ($("pet3dBtn")) $("pet3dBtn").style.background = "";
+  }
+}
+
+function _update2dMotionClip(emo) {
+  if (!_2dVidOn || !S || !S.motions_2d) return;
+  const v = $("pet2dMotionVid");
+  const url = S.motions_2d[emo] || S.motions_2d["idle"] || Object.values(S.motions_2d)[0];
+  if (url && v.dataset.src !== url) {
+    v.dataset.src = url;
+    v.src = url + "?t=" + Date.now();
+    v.play().catch(() => {});
+  }
+}
+
+function toggle2dMotion(force) {
+  const has2d = !!(S && S.motions_2d && Object.keys(S.motions_2d).length);
+  if (!has2d) { _2dVidOn = false; return; }
+  _2dVidOn = (typeof force === "boolean") ? force : !_2dVidOn;
+  if (_2dVidOn && _3dOn) toggle3dMode(false);
+  const v = $("pet2dMotionVid"), ch = $("char");
+  if (_2dVidOn) {
+    _update2dMotionClip(emotion);
+    v.style.display = "block";
+    ch.style.opacity = "0";
+    if ($("pet2dVidBtn")) $("pet2dVidBtn").style.background = "#9333ea";
+  } else {
+    v.style.display = "none";
+    v.pause();
+    ch.style.opacity = "1";
+    if ($("pet2dVidBtn")) $("pet2dVidBtn").style.background = "";
+  }
+}
+
+function sync3dState() {
+  const has3d = !!(S && S.has_3d);
+  const has2d = !!(S && S.motions_2d && Object.keys(S.motions_2d).length);
+  if ($("pet3dBtn")) $("pet3dBtn").style.display = has3d ? "" : "none";
+  if ($("pet2dVidBtn")) $("pet2dVidBtn").style.display = has2d ? "" : "none";
+  if (has3d && _3dOn) _load3dModel(S.model_3d, S.char);
+  else if (!has3d && _3dOn) toggle3dMode(false);
+  if (has2d && _2dVidOn) _update2dMotionClip(emotion);
+  else if (!has2d && _2dVidOn) toggle2dMotion(false);
+}
+
+$("startBtn").onclick = async () => { initAudio(); if (ctx.state === "suspended") await ctx.resume(); $("start").remove(); if (S && S.first_mes && !$("log").children.length) addMsg("bot", S.first_mes); $("text").focus(); };
+
+sizeFx(); requestAnimationFrame(drawFx); requestAnimationFrame(tick);
+loadState();
+</script>
+</body>
+</html>

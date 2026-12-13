@@ -1,0 +1,188 @@
+{
+  "character": "lycaon_wolf",
+  "name": "라이칸",
+  "engine_unet": "anima\\indigo_Furrymix_Anima_v1.5_Beta_fin.safetensors",
+  "updated_at": 1797137240,
+  "outfits": [
+    {
+      "id": "signature",
+      "label": "① 시그니처 대표 의상"
+    },
+    {
+      "id": "tailored_vest",
+      "label": "② 정장 · 오픈 셔츠 & 테일러드 베스트"
+    },
+    {
+      "id": "casual_hoodie",
+      "label": "③ 일상 · 스트릿 집업 후디 & 조거팬츠"
+    },
+    {
+      "id": "athletic_tank",
+      "label": "④ 트레이닝 · 머슬 슬리브리스 & 스웨트팬츠"
+    },
+    {
+      "id": "rider_jacket",
+      "label": "⑤ 외출 · 다크 라이더 재킷 & 슬림진"
+    },
+    {
+      "id": "open_shirt",
+      "label": "⑥ 실내 · 언버튼 화이트 셔츠 (흉근·복근 노출)"
+    },
+    {
+      "id": "shirtless_lounge",
+      "label": "⑦ 심야 · 상의 탈의 & 로우라이즈 라운지 팬츠"
+    },
+    {
+      "id": "bath_towel",
+      "label": "⑧ 배스 · 젖은 머리 & 허리 배스타월"
+    },
+    {
+      "id": "leather_harness",
+      "label": "⑨ 스페셜 · 블랙 레더 체스트 하네스"
+    },
+    {
+      "id": "boxer_briefs",
+      "label": "⑩ 언더웨어 · 블랙 스포츠 복서 브리프"
+    },
+    {
+      "id": "nude",
+      "label": "⑪ 완전 탈의 (알몸)"
+    }
+  ],
+  "stances": [
+    {
+      "id": "stand",
+      "label": "서기 (기본)",
+      "has_outfits": true
+    },
+    {
+      "id": "lean_workbench",
+      "label": "작업대 밀착",
+      "has_outfits": true
+    },
+    {
+      "id": "sit_sofa",
+      "label": "소파 다리꼬기",
+      "has_outfits": true
+    },
+    {
+      "id": "lie_bed",
+      "label": "침대 옆으로 눕기",
+      "has_outfits": true
+    },
+    {
+      "id": "look_back",
+      "label": "어깨 너머 뒤돌아보기",
+      "has_outfits": true
+    }
+  ],
+  "adult_stances": [
+    {
+      "id": "adult_m01_unbutton_tease",
+      "label": "🔥 도입 · 셔츠 풀며 내려다보기 (POV)",
+      "stage": "foreplay",
+      "rhythm": 0.25
+    },
+    {
+      "id": "adult_m02_kabedon_kiss",
+      "label": "🔥 애무 · 위에서 덮쳐 밀착 키스 직전 (POV)",
+      "stage": "foreplay",
+      "rhythm": 0.38
+    },
+    {
+      "id": "adult_m03_neck_nuzzle",
+      "label": "🔥 애무 · 손목 잡고 깊게 끌어안기 (POV)",
+      "stage": "foreplay",
+      "rhythm": 0.45
+    },
+    {
+      "id": "adult_m04_solo_display",
+      "label": "🔥 포즈 · 침대 위 전신 탈의 나른한 유혹 (단독)",
+      "stage": "foreplay",
+      "rhythm": 0.35
+    },
+    {
+      "id": "adult_m05_top_missionary_pov",
+      "label": "🔥 체위 · 위에서 리드하는 대면 밀착 (POV)",
+      "stage": "main",
+      "rhythm": 0.72
+    },
+    {
+      "id": "adult_m06_lap_embrace_pov",
+      "label": "🔥 체위 · 무릎 위에 앉혀 허리 감싸안기 (POV)",
+      "stage": "main",
+      "rhythm": 0.68
+    },
+    {
+      "id": "adult_m07_side_spoon_pov",
+      "label": "🔥 체위 · 옆으로 누워 품에 가두기 (POV)",
+      "stage": "main",
+      "rhythm": 0.55
+    },
+    {
+      "id": "adult_m08_afterglow",
+      "label": "🔥 여운 · 땀 흘리며 나른하게 미소 짓는 침대",
+      "stage": "afterglow",
+      "rhythm": 0.2
+    }
+  ],
+  "foregrounds": [
+    {
+      "id": "fg01_tavern_counter",
+      "label": "전경 · 원목 라운지 카운터",
+      "stance_bind": "lean_workbench"
+    },
+    {
+      "id": "fg02_plush_quilt",
+      "label": "전경 · 다락방 포근한 이불",
+      "stance_bind": "lie_bed"
+    },
+    {
+      "id": "fg03_guild_table",
+      "label": "전경 · 길드 티테이블 상판",
+      "stance_bind": "sit_sofa"
+    }
+  ],
+  "custom_slots": [],
+  "rigs": {
+    "stand": {
+      "mode": "fullbody",
+      "w": 832,
+      "h": 1216,
+      "box": [
+        0.25612,
+        0.02961,
+        0.40363,
+        0.34521
+      ],
+      "head": [
+        640,
+        800
+      ],
+      "mouth": [
+        0.4283,
+        0.1664
+      ],
+      "eyes": [
+        0.434,
+        0.1133
+      ],
+      "cheeks": [
+        0.434,
+        0.1388,
+        0.0565
+      ],
+      "face": [
+        0.4311,
+        0.1399,
+        0.1049,
+        0.0863
+      ],
+      "chin": 0.2044,
+      "neck": 0.2354,
+      "scale": 1.046,
+      "has_head": true
+    }
+  },
+  "cutouts_built": 1
+}

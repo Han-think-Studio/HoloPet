@@ -1,0 +1,24 @@
+{
+  "_note": "마법사 생성 캐릭터 '라이칸' 오리지널 보이스 프로필 (♂🐺 묵직·카리스마 딥베이스 (늑대·호랑이 알파 수인 남캐 톤))",
+  "gender": "male",
+  "ref_wav": "voices/lycaon_wolf_ref_short.wav",
+  "ref_text": "크르릉... 너무 방심하고 다가오는 거 아니야? 손 시리면 이리 내밀어 봐.",
+  "lang": "korean",
+  "seed": -1,
+  "temp": 0.86,
+  "sub_temp": 0.78,
+  "rep_pen": 1.06,
+  "preserve_prosody": true,
+  "sps": 5.9,
+  "only_speed_up": true,
+  "final_speed": 1.0,
+  "max_pause": 0.52,
+  "semitones": 0.0,
+  "presence": 1.5,
+  "_voicedesign_origin": {
+    "instruct": "28-year-old adult Korean man, deep charismatic low bass-baritone voice, slightly husky magnetic masculine resonance, composed confident native Seoul Korean delivery",
+    "lang": "korean",
+    "seed": 213
+  },
+  "ref_text_file": "크르릉... 너무 방심하고 다가오는 거 아니야? 손 시리면 이리 내밀어 봐."
+}

@@ -1,0 +1,144 @@
+{
+ "char": "luna_fox",
+ "slot": "head__m01_mouth_open",
+ "seed": 3104,
+ "gen_mode": "qwen21_edit",
+ "candidate": false,
+ "recipe": "5e566382",
+ "created": "2026-12-13 13:25:51",
+ "sec": 175.4,
+ "summary": {
+  "loras": [],
+  "sampler": {
+   "seed": 3104,
+   "steps": 8,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  },
+  "latent": {},
+  "unet": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "inputs": [
+   "base.png"
+  ],
+  "positive": "",
+  "negative": ""
+ },
+ "graph_count": 1,
+ "sources": {
+  "visual_json_sha1": "0627b62e7e3a",
+  "builder_sha1": "fdae8e31ae33",
+  "head/base.png": "49281e9519bd"
+ },
+ "graph": {
+  "1": {
+   "class_type": "UNETLoader",
+   "inputs": {
+    "unet_name": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+    "weight_dtype": "default"
+   }
+  },
+  "2": {
+   "class_type": "ModelSamplingAuraFlow",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "shift": 3.0
+   }
+  },
+  "3": {
+   "class_type": "CLIPLoader",
+   "inputs": {
+    "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+    "type": "qwen_image",
+    "device": "default"
+   }
+  },
+  "4": {
+   "class_type": "VAELoader",
+   "inputs": {
+    "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+   }
+  },
+  "5": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "base.png"
+   }
+  },
+  "6": {
+   "class_type": "TextEncodeQwenImage21",
+   "inputs": {
+    "clip": [
+     "3",
+     0
+    ],
+    "prompt": "Change ONLY her mouth shape to: speaking loudly, wide open ah-shaped mouth with dropped lower jaw, clearly visible upper white teeth and pink tongue inside dark open mouth cavity, wide vertical mouth opening. Keep her animal ears, muzzle, fur markings, eyes, eyebrows, nose, face shape, hair, hand, choker, earrings, lighting, and plain gray background 100% unchanged.",
+    "negative_prompt": "closed mouth, changed eyes, changed hair, deformed teeth, distorted lips",
+    "vae": [
+     "4",
+     0
+    ],
+    "resolution": 0,
+    "images.image_1": [
+     "5",
+     0
+    ]
+   }
+  },
+  "7": {
+   "class_type": "KSampler",
+   "inputs": {
+    "model": [
+     "2",
+     0
+    ],
+    "positive": [
+     "6",
+     0
+    ],
+    "negative": [
+     "6",
+     1
+    ],
+    "latent_image": [
+     "6",
+     2
+    ],
+    "seed": 3104,
+    "steps": 8,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "denoise": 1.0
+   }
+  },
+  "8": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "7",
+     0
+    ],
+    "vae": [
+     "4",
+     0
+    ]
+   }
+  },
+  "9": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "8",
+     0
+    ],
+    "filename_prefix": "livechat/luna_fox/head/m01_mouth_open"
+   }
+  }
+ },
+ "replay": "meta.graph 를 ComfyUI /prompt 에 그대로 보내면 같은 설정으로 재생성. inpaint 계열은 같은 기준 본판(sources 의 sha1 참고)이 있어야 같은 결과."
+}

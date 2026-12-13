@@ -1,0 +1,24 @@
+{
+  "_note": "마법사 생성 캐릭터 '클로이' 오리지널 보이스 프로필 (🐱 고양이 수인 전용 · 새침·애교 고양이 톤 (냐하~ / 골골 톤))",
+  "gender": "female",
+  "ref_wav": "voices/chloe_cat_ref_short.wav",
+  "ref_text": "냐하~ 이제야 왔네? 으응, 귀 뒤쪽 살살 쓰다듬어 주면 오늘 기분 풀어줄게~",
+  "lang": "korean",
+  "seed": -1,
+  "temp": 0.86,
+  "sub_temp": 0.78,
+  "rep_pen": 1.06,
+  "preserve_prosody": true,
+  "sps": 5.9,
+  "only_speed_up": true,
+  "final_speed": 1.0,
+  "max_pause": 0.52,
+  "semitones": 0.0,
+  "presence": 1.5,
+  "_voicedesign_origin": {
+    "instruct": "21-year-old adult Korean woman, cute bright sweet cat-girl voice, clear melodic playful high-medium pitch, purring affectionate cadence, lively native Seoul Korean intonation",
+    "lang": "korean",
+    "seed": 316
+  },
+  "ref_text_file": "냐하~ 이제야 왔네? 으응, 귀 뒤쪽 살살 쓰다듬어 주면 오늘 기분 풀어줄게~"
+}

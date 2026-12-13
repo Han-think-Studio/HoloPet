@@ -1,0 +1,67 @@
+{
+  "_note": "LM Studio 0% 의존 — 완전 독립형 초경량 오픈소스 개인 홀로 펫 설정 (Qwen3-1.7B + Qwen3-TTS 0.6B)",
+  "endpoint": "http://127.0.0.1:1234/v1",
+  "api_key": "",
+  "llama_server": {
+    "auto_start": true,
+    "exe": "bin/llama/llama-server.exe",
+    "model_path": "models/llm/Gemma-4-E2B-Uncensored-HauhauCS-Aggressive-Q4_K_P.gguf",
+    "port": 1234,
+    "ctx_size": 4096,
+    "n_gpu_layers": 99,
+    "alias": "gemma-4-e2b-uncensored-lite"
+  },
+  "user_name": "자기",
+  "character": "chaehina",
+  "web": {
+    "character": "chaehina",
+    "backend": "lmstudio"
+  },
+  "backend": "lmstudio",
+  "chat": {
+    "model": "gemma-4-e2b-uncensored-lite",
+    "merge_system": true,
+    "include_examples": true,
+    "max_tokens": 240,
+    "temperature": 0.8,
+    "top_p": 0.95,
+    "repeat_penalty": 1.12
+  },
+  "helper": {
+    "model": "gemma-4-e2b-uncensored-lite",
+    "merge_system": false,
+    "max_tokens": 220,
+    "temperature": 0.3
+  },
+  "memory": {
+    "history_turns": 6,
+    "summarize_chunk_turns": 4,
+    "save": true
+  },
+  "speech": {
+    "first_comma": false,
+    "pause_sec": 0.45
+  },
+  "stt": {
+    "model": "small",
+    "fallback_model": "base",
+    "beam_size": 3,
+    "initial_prompt": "안녕, 목소리, 들려, 오늘, 기분, 채힌아"
+  },
+  "lore_budget_chars": 800,
+  "min_hangul_ratio": 0.45,
+  "tts": {
+    "engine": "qwentts",
+    "enabled": true,
+    "qwentts": {
+      "port": 8091,
+      "server_exe": "vendor/qwentts.cpp/build/tts-server.exe",
+      "models_dir": "models/tts/qwen3_mini",
+      "talker": "qwen-talker-0.6b-base-Q8_0.gguf",
+      "codec": "qwen-tokenizer-12hz-Q8_0.gguf",
+      "pronounce": "voices/pronounce.json",
+      "stream": false,
+      "rtf_init": 0.8
+    }
+  }
+}

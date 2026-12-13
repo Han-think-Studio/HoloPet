@@ -1,0 +1,169 @@
+{
+ "char": "chloe_cat",
+ "slot": "master__fullbody",
+ "seed": 5301,
+ "gen_mode": "clean_t2i",
+ "candidate": false,
+ "recipe": "3abeb1d2",
+ "created": "2026-12-13 13:08:18",
+ "sec": 325.4,
+ "summary": {
+  "loras": [
+   {
+    "file": "anima\\style\\better-furry-v2-anima.safetensors",
+    "strength": 0.55
+   },
+   {
+    "file": "anima\\style\\furrytoon.safetensors",
+    "strength": 0.45
+   }
+  ],
+  "sampler": {
+   "seed": 5301,
+   "steps": 22,
+   "cfg": 4.2,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  },
+  "latent": {
+   "width": 832,
+   "height": 1216
+  },
+  "unet": "anima\\indigo_Furrymix_Anima_v1.5_Beta_fin.safetensors",
+  "inputs": [],
+  "positive": "masterpiece, best quality, newest, highres, sensitive, 1girl, solo, adult female, 24 years old, furry, anthro, plush thick fur tufts, fluffy chest fur, animal paws, pawpads, expressive animal muzzle, furry, furry female, anthro, feline furry, cat anthro woman, covered in silky short snow-white fur with soft cream belly fur, tufted expressive feline ears, long graceful curving snow-white cat tail, delicate feline paws, gorgeous anthropomorphic furry female face, sleek delicate animal muzzle with cute dark nose, large alluring expressive glowing eyes with long eyelashes, soft cheek fur fluff, confident charming smile, cool composed expression, sharp alluring gaze, slightly parted glossy lips, sleek chin-length snow-white short bob cut tucked neatly behind one ear, airy wispy bangs, exposed slender neck, slender graceful figure with natural hourglass proportions, moderately full round bust, subtle cleavage, narrow waist, slim proportionate hips, smooth slender waist and flat midriff, slim proportionate hips, softly curved pelvis, toned thighs, well-proportioned balanced stature, slender toned legs, beautiful detailed eyes, wearing a stylish cropped dark velvet tavern corset vest over an off-shoulder cream peasant blouse showing cleavage, short pleated leather-trimmed skirt, lace-up adventurer boots, gold pendant, thin gold stud earrings, soft sleek snow-white fur matching face, full body, standing naturally facing viewer with weight on one leg and one hand resting on her hip, other arm relaxed at side, both arms and clean five-fingered hands clearly visible, head to toe in frame, looking directly at viewer, isolated on solid flat uniform neutral light grey studio background, no furniture, soft flattering studio lighting",
+  "negative": "nude, nipples, long hair, waist-length hair, ponytail, twin tails, huge breasts, flat chest, small breasts, huge hips, overly thick thighs, short legs, stunted, human face, human skin, human ears, feral, quadruped, creepy, uncanny, bad anatomy, bad hands, extra fingers, missing fingers, extra limbs, cropped, out of frame, text, watermark, signature, realistic, photo, 3d, worst quality, low quality, child, children, kid, loli, shota, underage, minor, teen, teenager, school uniform, multiple girls, fat, chubby, large head, sitting, seated, kneeling, squatting, white block, white cube, white box, bench, chair, stool, pedestal, sofa, furniture, child, children, kid, loli, shota, underage, minor, teen, teenager, young girl, young boy, childlike face, childlike body, school uniform, petite childlike proportions"
+ },
+ "graph_count": 1,
+ "sources": {
+  "visual_json_sha1": "955fffb06960",
+  "builder_sha1": "fdae8e31ae33"
+ },
+ "graph": {
+  "1": {
+   "class_type": "UNETLoader",
+   "inputs": {
+    "unet_name": "anima\\indigo_Furrymix_Anima_v1.5_Beta_fin.safetensors",
+    "weight_dtype": "default"
+   }
+  },
+  "2": {
+   "class_type": "LoraLoaderModelOnly",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "lora_name": "anima\\style\\better-furry-v2-anima.safetensors",
+    "strength_model": 0.55
+   }
+  },
+  "3": {
+   "class_type": "LoraLoaderModelOnly",
+   "inputs": {
+    "model": [
+     "2",
+     0
+    ],
+    "lora_name": "anima\\style\\furrytoon.safetensors",
+    "strength_model": 0.45
+   }
+  },
+  "4": {
+   "class_type": "CLIPLoader",
+   "inputs": {
+    "clip_name": "qwen_3_06b_base.safetensors",
+    "type": "stable_diffusion",
+    "device": "default"
+   }
+  },
+  "5": {
+   "class_type": "VAELoader",
+   "inputs": {
+    "vae_name": "qwen_image_vae.safetensors"
+   }
+  },
+  "6": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "clip": [
+     "4",
+     0
+    ],
+    "text": "masterpiece, best quality, newest, highres, sensitive, 1girl, solo, adult female, 24 years old, furry, anthro, plush thick fur tufts, fluffy chest fur, animal paws, pawpads, expressive animal muzzle, furry, furry female, anthro, feline furry, cat anthro woman, covered in silky short snow-white fur with soft cream belly fur, tufted expressive feline ears, long graceful curving snow-white cat tail, delicate feline paws, gorgeous anthropomorphic furry female face, sleek delicate animal muzzle with cute dark nose, large alluring expressive glowing eyes with long eyelashes, soft cheek fur fluff, confident charming smile, cool composed expression, sharp alluring gaze, slightly parted glossy lips, sleek chin-length snow-white short bob cut tucked neatly behind one ear, airy wispy bangs, exposed slender neck, slender graceful figure with natural hourglass proportions, moderately full round bust, subtle cleavage, narrow waist, slim proportionate hips, smooth slender waist and flat midriff, slim proportionate hips, softly curved pelvis, toned thighs, well-proportioned balanced stature, slender toned legs, beautiful detailed eyes, wearing a stylish cropped dark velvet tavern corset vest over an off-shoulder cream peasant blouse showing cleavage, short pleated leather-trimmed skirt, lace-up adventurer boots, gold pendant, thin gold stud earrings, soft sleek snow-white fur matching face, full body, standing naturally facing viewer with weight on one leg and one hand resting on her hip, other arm relaxed at side, both arms and clean five-fingered hands clearly visible, head to toe in frame, looking directly at viewer, isolated on solid flat uniform neutral light grey studio background, no furniture, soft flattering studio lighting"
+   }
+  },
+  "7": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "clip": [
+     "4",
+     0
+    ],
+    "text": "nude, nipples, long hair, waist-length hair, ponytail, twin tails, huge breasts, flat chest, small breasts, huge hips, overly thick thighs, short legs, stunted, human face, human skin, human ears, feral, quadruped, creepy, uncanny, bad anatomy, bad hands, extra fingers, missing fingers, extra limbs, cropped, out of frame, text, watermark, signature, realistic, photo, 3d, worst quality, low quality, child, children, kid, loli, shota, underage, minor, teen, teenager, school uniform, multiple girls, fat, chubby, large head, sitting, seated, kneeling, squatting, white block, white cube, white box, bench, chair, stool, pedestal, sofa, furniture, child, children, kid, loli, shota, underage, minor, teen, teenager, young girl, young boy, childlike face, childlike body, school uniform, petite childlike proportions"
+   }
+  },
+  "8": {
+   "class_type": "EmptySD3LatentImage",
+   "inputs": {
+    "width": 832,
+    "height": 1216,
+    "batch_size": 1
+   }
+  },
+  "9": {
+   "class_type": "KSampler",
+   "inputs": {
+    "model": [
+     "3",
+     0
+    ],
+    "positive": [
+     "6",
+     0
+    ],
+    "negative": [
+     "7",
+     0
+    ],
+    "latent_image": [
+     "8",
+     0
+    ],
+    "seed": 5301,
+    "steps": 22,
+    "cfg": 4.2,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "denoise": 1.0
+   }
+  },
+  "10": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "9",
+     0
+    ],
+    "vae": [
+     "5",
+     0
+    ]
+   }
+  },
+  "11": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "10",
+     0
+    ],
+    "filename_prefix": "livechat/chloe_cat/matrix/stand__signature"
+   }
+  }
+ },
+ "replay": "meta.graph 를 ComfyUI /prompt 에 그대로 보내면 같은 설정으로 재생성. inpaint 계열은 같은 기준 본판(sources 의 sha1 참고)이 있어야 같은 결과.",
+ "adopted_from": "s5301__clean_t2i_d1.0_cfg4.2_st22__3abeb1d2__20261213-130818.png",
+ "adopted_at": "2026-12-13 13:14:12"
+}

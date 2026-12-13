@@ -1,0 +1,242 @@
+{
+  "character": "chloe_cat",
+  "name": "클로이",
+  "engine_unet": "anima\\indigo_Furrymix_Anima_v1.5_Beta_fin.safetensors",
+  "updated_at": 1797138141,
+  "outfits": [
+    {
+      "id": "signature",
+      "label": "① 시그니처 대표 의상"
+    },
+    {
+      "id": "mechanic_denim",
+      "label": "② 정비소 크롭집업·데님숏"
+    },
+    {
+      "id": "y2k_offshoulder_knit",
+      "label": "③ Y2K 오프숄더 지퍼니트"
+    },
+    {
+      "id": "casual_loft",
+      "label": "④ 다락방 언더붑 탑"
+    },
+    {
+      "id": "cyber_latex_dress",
+      "label": "⑤ 사이버 바 플런지 미니드레스"
+    },
+    {
+      "id": "sirah_mesh_halter",
+      "label": "외출 · 시라 시스루 레이스 홀터탑"
+    },
+    {
+      "id": "stalker_spy_suit",
+      "label": "사이버 · 택티컬 스파이 바디수트"
+    },
+    {
+      "id": "ck_sport_set",
+      "label": "홈 · 캘빈 스포티 언더웨어"
+    },
+    {
+      "id": "virgin_killer_knit",
+      "label": "⑥ 백리스 버진킬러 스웨터"
+    },
+    {
+      "id": "silk_night_slip",
+      "label": "⑦ 다크 새틴 나이트 슬립"
+    },
+    {
+      "id": "sheer_shirt",
+      "label": "⑧ 오픈 화이트 시스루 셔츠"
+    },
+    {
+      "id": "sheer_bodysuit",
+      "label": "⑨ 하이레그 시스루 바디수트"
+    },
+    {
+      "id": "lingerie_harness",
+      "label": "⑩ 레이스·가죽 하네스"
+    },
+    {
+      "id": "nude",
+      "label": "⑪ 완전 탈의 (알몸)"
+    }
+  ],
+  "stances": [
+    {
+      "id": "stand",
+      "label": "서기 (기본)",
+      "has_outfits": true
+    },
+    {
+      "id": "lean_workbench",
+      "label": "작업대 밀착",
+      "has_outfits": true
+    },
+    {
+      "id": "sit_sofa",
+      "label": "소파 다리꼬기",
+      "has_outfits": true
+    },
+    {
+      "id": "lie_bed",
+      "label": "침대 옆으로 눕기",
+      "has_outfits": true
+    },
+    {
+      "id": "look_back",
+      "label": "어깨 너머 뒤돌아보기",
+      "has_outfits": true
+    }
+  ],
+  "adult_stances": [
+    {
+      "id": "adult_01_tease_cover",
+      "label": "🔥 도입 · 옷으로 가리며 올려다보기",
+      "stage": "foreplay",
+      "rhythm": 0.22
+    },
+    {
+      "id": "adult_02_kiss_lap",
+      "label": "🔥 애무 · 무릎 위 허리 젖힌 랩 키스",
+      "stage": "foreplay",
+      "rhythm": 0.48
+    },
+    {
+      "id": "adult_03_finger_lick",
+      "label": "🔥 애무 · 눈 맞추며 손가락 핥기 (POV)",
+      "stage": "foreplay",
+      "rhythm": 0.35
+    },
+    {
+      "id": "adult_04_shaft_lick",
+      "label": "🔥 구강 · 두 손 모아 기둥·끝 핥기 (POV)",
+      "stage": "oral",
+      "rhythm": 0.65
+    },
+    {
+      "id": "adult_05_blowjob_pov",
+      "label": "🔥 구강 · 하이앵글 무릎 꿇고 펠라치오 (POV)",
+      "stage": "oral",
+      "rhythm": 0.78
+    },
+    {
+      "id": "adult_06_paizuri",
+      "label": "🔥 봉사 · 대물 바스트 교차 파이즈리",
+      "stage": "oral",
+      "rhythm": 0.78
+    },
+    {
+      "id": "adult_07_missionary_wrist",
+      "label": "🔥 체위 · 손목 잡힌 대면 정상위 (POV)",
+      "stage": "sex",
+      "rhythm": 0.9
+    },
+    {
+      "id": "adult_08_cowgirl",
+      "label": "🔥 체위 · 정면 주도형 기승위 (복근·바스트)",
+      "stage": "sex",
+      "rhythm": 1.0
+    },
+    {
+      "id": "adult_09_bear_prone",
+      "label": "🔥 포즈 · 숏컷 목선·등 아치 곰자세 (단독)",
+      "stage": "sex",
+      "rhythm": 0.92
+    },
+    {
+      "id": "adult_10_spoon",
+      "label": "🔥 체위 · 옆으로 누운 밀착 스푼 체위",
+      "stage": "sex",
+      "rhythm": 0.82
+    },
+    {
+      "id": "adult_11_afterglow",
+      "label": "🔥 여운 · 사후 땀·홍조 나른한 침대",
+      "stage": "afterglow",
+      "rhythm": 0.18
+    },
+    {
+      "id": "adult_12_pov_doggy",
+      "label": "🔥 POV 체위 · 1인칭 뒤치기 (돌아보기)",
+      "stage": "sex",
+      "rhythm": 0.9
+    },
+    {
+      "id": "adult_13_pov_matingpress",
+      "label": "🔥 POV 체위 · 1인칭 밀착 프레스",
+      "stage": "sex",
+      "rhythm": 0.92
+    },
+    {
+      "id": "adult_14_pov_pronebone",
+      "label": "🔥 POV 체위 · 1인칭 엎드려 밀착",
+      "stage": "sex",
+      "rhythm": 0.88
+    },
+    {
+      "id": "adult_16_arch_fingering",
+      "label": "🔥 POV 애무 · 허리 아치 핑거링",
+      "stage": "foreplay",
+      "rhythm": 0.65
+    }
+  ],
+  "foregrounds": [
+    {
+      "id": "fg01_tavern_counter",
+      "label": "전경 · 원목 라운지 카운터",
+      "stance_bind": "lean_workbench"
+    },
+    {
+      "id": "fg02_plush_quilt",
+      "label": "전경 · 다락방 포근한 이불",
+      "stance_bind": "lie_bed"
+    },
+    {
+      "id": "fg03_guild_table",
+      "label": "전경 · 길드 티테이블 상판",
+      "stance_bind": "sit_sofa"
+    }
+  ],
+  "custom_slots": [],
+  "rigs": {
+    "stand": {
+      "mode": "fullbody",
+      "w": 832,
+      "h": 1216,
+      "box": [
+        0.30608,
+        0.01086,
+        0.38063,
+        0.32554
+      ],
+      "head": [
+        640,
+        800
+      ],
+      "mouth": [
+        0.497,
+        0.1549
+      ],
+      "eyes": [
+        0.5071,
+        0.1081
+      ],
+      "cheeks": [
+        0.5071,
+        0.1306,
+        0.0533
+      ],
+      "face": [
+        0.502,
+        0.1315,
+        0.099,
+        0.0814
+      ],
+      "chin": 0.1907,
+      "neck": 0.22,
+      "scale": 0.986,
+      "has_head": true
+    }
+  },
+  "cutouts_built": 1
+}

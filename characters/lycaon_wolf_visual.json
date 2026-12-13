@@ -1,0 +1,475 @@
+{
+  "_note": "사용자 마법사 생성 캐릭터 '라이칸' (26세 · 남성 · 🐺✨ 정통 풀 퍼리 · 늑대 수인 (Anthro Wolf · 남녀 인기 최강) · 🐾 퍼리 길드 라운지 · 아늑한 마법 공방/선술집)",
+  "name": "라이칸",
+  "engine_profile": "anima_turbo",
+  "engine_unet": "anima\\indigo_Furrymix_Anima_v1.5_Beta_fin.safetensors",
+  "width": 832,
+  "height": 1216,
+  "seed": 4201,
+  "quality": "masterpiece, best quality, newest, highres, sensitive",
+  "identity": "1boy, solo, adult male, 26 years old, furry, anthro, plush thick fur tufts, fluffy chest fur, animal paws, pawpads, expressive animal muzzle, furry, furry male, anthro, wolf furry, lupine anthro man, covered in sleek plush silky silver-grey fur with pale chest and belly fur, tall expressive wolf ears, thick bushy silky silver-grey wolf tail, sleek athletic anthro body, handsome charismatic anthropomorphic furry male face, noble sculpted masculine animal muzzle, sharp piercing expressive eyes, confident alpha demeanor, sleek cheek fur ruff, cool composed expression, sharp alluring gaze, slightly parted glossy lips, textured stylish male silky silver-grey wolf-cut medium-short hair with tousled layers and longer nape framing the neck, sharp masculine vibe, powerful muscular alpha male physique, broad thick pectoral chest and wide shoulders, chiseled 8-pack abs, strong muscular arms and veined forearms, sharp V-taper waist, chiseled defined 6-pack abs, athletic masculine V-taper torso, trim masculine waist and hips, athletic toned thighs and calves, very tall commanding model male stature, long powerful legs, broad high shoulders, sharp expressive detailed eyes",
+  "preset_identity": "1boy, solo, adult male, 26 years old, furry, anthro, plush thick fur tufts, fluffy chest fur, animal paws, pawpads, expressive animal muzzle, furry, furry male, anthro, wolf furry, lupine anthro man, covered in sleek plush silky silver-grey fur with pale chest and belly fur, tall expressive wolf ears, thick bushy silky silver-grey wolf tail, sleek athletic anthro body, handsome charismatic anthropomorphic furry male face, noble sculpted masculine animal muzzle, sharp piercing expressive eyes, confident alpha demeanor, sleek cheek fur ruff, cool composed expression, sharp alluring gaze, slightly parted glossy lips, textured stylish male silky silver-grey wolf-cut medium-short hair with tousled layers and longer nape framing the neck, sharp masculine vibe, powerful muscular alpha male physique, broad thick pectoral chest and wide shoulders, chiseled 8-pack abs, strong muscular arms and veined forearms, sharp V-taper waist, chiseled defined 6-pack abs, athletic masculine V-taper torso, trim masculine waist and hips, athletic toned thighs and calves, very tall commanding model male stature, long powerful legs, broad high shoulders, sharp expressive detailed eyes",
+  "outfits": {
+    "signature": "tiny black plunging halter leather micro bra-top showing deep cleavage and voluptuous bust, cropped dark leather techwear jacket hanging open off both bare shoulders, fully exposed toned 11-line abs and navel, ultra-short low-rise black leather micro miniskirt with front double slits, thin black choker, silver hoop earrings, black lace-up ankle boots",
+    "casual_loft": "cropped ultra-short off-shoulder charcoal tank top showing underboob and toned abs, tiny black lace boyshort panties, bare legs, barefoot, thin black choker, silver hoop earrings",
+    "sheer_shirt": "unbuttoned sheer wet-look translucent white shirt hanging open over bare cleavage and sleek black micro string bikini bra and panties, exposed toned abs, bare legs, thin black choker, silver hoop earrings",
+    "lingerie": "sexy black sheer lace micro shelf bra pushing up large breasts, matching black g-string panties, thin black leather chest and waist harness straps over toned abs, thin black choker, silver hoop earrings",
+    "undressed": "completely nude, naked, uncensored, nipples, large breasts, toned abs, thin black choker, silver hoop earrings"
+  },
+  "outfit_stages": {
+    "stages": [
+      {
+        "id": "signature",
+        "label": "① 시그니처 대표 의상",
+        "group": "daily",
+        "prompt": "wearing a stylish fitted dark leather guild vest over an open-collar cream linen tunic shirt showing broad chest contour, tailored dark adventurer trousers, leather boots, black leather collar strap with silver metal ring at throat, soft sleek silky silver-grey fur matching face",
+        "loras": [],
+        "expose": false
+      },
+      {
+        "id": "tailored_vest",
+        "label": "② 정장 · 오픈 셔츠 & 테일러드 베스트",
+        "group": "work",
+        "prompt": "wearing a sharp fitted charcoal tailored vest over a crisp white dress shirt with top two buttons undone showing collarbone, rolled-up sleeves exposing toned forearms, slim dark dress slacks, leather dress shoes, black leather collar strap with silver metal ring at throat, soft sleek silky silver-grey fur matching face",
+        "loras": [],
+        "clean_neg_extra": "hoodie, leather jacket, sneakers",
+        "expose": false
+      },
+      {
+        "id": "casual_hoodie",
+        "label": "③ 일상 · 스트릿 집업 후디 & 조거팬츠",
+        "group": "daily",
+        "prompt": "wearing an unzipped dark grey streetwear hoodie over a fitted white crew-neck t-shirt, comfortable black jogger pants, stylish sneakers, black leather collar strap with silver metal ring at throat, soft sleek silky silver-grey fur matching face",
+        "loras": [],
+        "clean_neg_extra": "suit vest, dress shirt, tie",
+        "expose": false
+      },
+      {
+        "id": "athletic_tank",
+        "label": "④ 트레이닝 · 머슬 슬리브리스 & 스웨트팬츠",
+        "group": "work",
+        "prompt": "wearing a tight black athletic compression sleeveless muscle tank top accentuating broad shoulders and chest, grey athletic sweatpants, trainers, black leather collar strap with silver metal ring at throat, soft sleek silky silver-grey fur matching face",
+        "loras": [],
+        "clean_neg_extra": "jacket, coat, suit",
+        "expose": false
+      },
+      {
+        "id": "rider_jacket",
+        "label": "⑤ 외출 · 다크 라이더 재킷 & 슬림진",
+        "group": "night_out",
+        "prompt": "wearing a sleek black biker leather jacket worn open over a fitted dark knit top, slim black jeans, lace-up boots, black leather collar strap with silver metal ring at throat, soft sleek silky silver-grey fur matching face",
+        "loras": [],
+        "expose": false
+      },
+      {
+        "id": "open_shirt",
+        "label": "⑥ 실내 · 언버튼 화이트 셔츠 (흉근·복근 노출)",
+        "group": "home",
+        "prompt": "wearing a loosely unbuttoned crisp white button-up shirt hanging open revealing sculpted bare pectoral chest and defined abs, dark lounge trousers, barefoot, black leather collar strap with silver metal ring at throat, soft sleek silky silver-grey fur matching face",
+        "loras": [],
+        "clean_neg_extra": "jacket, coat, vest, shoes, boots",
+        "expose": false
+      },
+      {
+        "id": "shirtless_lounge",
+        "label": "⑦ 심야 · 상의 탈의 & 로우라이즈 라운지 팬츠",
+        "group": "night",
+        "prompt": "shirtless bare muscular upper body showing sculpted chest, shoulders, and defined abs, wearing only low-rise charcoal cotton lounge sweatpants resting on hips, barefoot, black leather collar strap with silver metal ring at throat, soft sleek silky silver-grey fur matching face",
+        "loras": [],
+        "clean_neg_extra": "shirt, jacket, coat, top, shoes, boots",
+        "expose": false
+      },
+      {
+        "id": "bath_towel",
+        "label": "⑧ 배스 · 젖은 머리 & 허리 배스타월",
+        "group": "night",
+        "prompt": "freshly showered damp hair, shirtless bare muscular chest and abs with subtle water droplets, a white cotton bath towel wrapped securely low around his waist and hips, barefoot, black leather collar strap with silver metal ring at throat, soft sleek silky silver-grey fur matching face",
+        "loras": [],
+        "clean_neg_extra": "shirt, pants, jacket, shoes, underwear",
+        "expose": false
+      },
+      {
+        "id": "leather_harness",
+        "label": "⑨ 스페셜 · 블랙 레더 체스트 하네스",
+        "group": "special",
+        "prompt": "shirtless muscular upper body wearing fitted black leather chest and shoulder harness straps framing sculpted pectorals and abs, sleek fitted black leather pants, black leather collar strap with silver metal ring at throat, soft sleek silky silver-grey fur matching face",
+        "loras": [],
+        "clean_neg_extra": "shirt, jacket, coat",
+        "expose": false
+      },
+      {
+        "id": "boxer_briefs",
+        "label": "⑩ 언더웨어 · 블랙 스포츠 복서 브리프",
+        "group": "special",
+        "prompt": "shirtless bare muscular torso with sculpted chest and abs, wearing only tight black athletic boxer briefs with subtle waistband, bare muscular legs, barefoot, black leather collar strap with silver metal ring at throat, soft sleek silky silver-grey fur matching face",
+        "loras": [],
+        "clean_neg_extra": "shirt, pants, trousers, jacket, shoes",
+        "expose": false
+      },
+      {
+        "id": "nude",
+        "label": "⑪ 완전 탈의 (알몸)",
+        "group": "adult",
+        "prompt": "completely nude adult male, naked, uncensored, muscular broad chest, defined abs, V-taper waist, bare muscular legs, barefoot, wearing only black leather collar strap with silver metal ring at throat, soft sleek silky silver-grey fur matching face",
+        "loras": [
+          {
+            "file": "Anima_detailer_by_Volnovik_v2.safetensors",
+            "strength": 0.32
+          }
+        ],
+        "neg_extra": "clothes, shirt, pants, underwear, boxers, briefs, censor, mosaic, bar censor, female breasts",
+        "expose": true
+      }
+    ]
+  },
+  "preset_outfit": "tiny black plunging halter leather micro bra-top showing deep cleavage and voluptuous bust, cropped dark leather techwear jacket hanging open off both bare shoulders, fully exposed toned 11-line abs and navel, ultra-short low-rise black leather micro miniskirt with front double slits, thin black choker, silver hoop earrings, black lace-up ankle boots",
+  "negative": "nsfw, explicit, nude, 1girl, female, woman, breasts, female breasts, cleavage, feminine curvy hips, miniskirt, dress, bikini, bra, panties, makeup, lipstick, waist-length hair, twin tails, pigtails, hime cut, wide feminine hips, hourglass hips, short legs, short stature, petite, human face, human skin, human ears, feral, quadruped, creepy, uncanny, bad anatomy, bad hands, extra fingers, missing fingers, extra limbs, cropped, out of frame, text, watermark, signature, realistic, photo, 3d, worst quality, low quality, child, children, kid, loli, shota, underage, minor, teen, teenager, school uniform, multiple boys, fat, chubby, large head",
+  "preset_negative": "nsfw, explicit, nude, 1girl, female, woman, breasts, female breasts, cleavage, feminine curvy hips, miniskirt, dress, bikini, bra, panties, makeup, lipstick, waist-length hair, twin tails, pigtails, hime cut, wide feminine hips, hourglass hips, short legs, short stature, petite, human face, human skin, human ears, feral, quadruped, creepy, uncanny, bad anatomy, bad hands, extra fingers, missing fingers, extra limbs, cropped, out of frame, text, watermark, signature, realistic, photo, 3d, worst quality, low quality, child, children, kid, loli, shota, underage, minor, teen, teenager, school uniform, multiple boys, fat, chubby, large head",
+  "preset_quality": "masterpiece, best quality, newest, highres, sensitive",
+  "shots": [
+    {
+      "id": "01_front_portrait",
+      "outfit": "signature",
+      "scene": "upper body portrait from thighs up, facing viewer, both arms visible, looking at viewer, cool alluring subtle expression, plain light grey studio background, soft studio lighting"
+    },
+    {
+      "id": "02_full_body",
+      "outfit": "signature",
+      "scene": "full body, standing facing viewer with weight on one leg and one hand on her hip, other arm relaxed at side, both arms visible, head to toe in frame including boots, looking at viewer, plain light grey studio background, soft studio lighting"
+    }
+  ],
+  "pack": {
+    "mode": "fullbody",
+    "base": "images/lycaon_wolf/02_full_body.png",
+    "base_face": "images/lycaon_wolf/03_closeup_master.png",
+    "head_box": null,
+    "edit_profile": "anima_turbo",
+    "keep": "Keep the exact same anthro wolf furry male character (라이칸): anthropomorphic furry wolf muzzle, silky silver-grey fur markings, tall wolf ears, and bushy wolf tail, textured stylish male silky silver-grey wolf-cut medium-short hair with tousled layers and longer nape framing the neck, sharp masculine vibe.",
+    "edits": [
+      {
+        "id": "i_neutral",
+        "group": "idle",
+        "do": "Change only her facial expression to a calm, cool relaxed neutral face with lips gently closed and natural eyes. Keep pose, short hair, outfit and background unchanged."
+      },
+      {
+        "id": "e01_smile",
+        "group": "expression",
+        "do": "Change only her facial expression to a soft, genuine warm smile with lips gently closed. Keep pose, short hair, outfit and background unchanged."
+      },
+      {
+        "id": "e02_tease",
+        "group": "expression",
+        "do": "Change only her facial expression to a cool playful teasing smirk with one eyebrow slightly raised. Keep pose, short hair, outfit and background unchanged."
+      },
+      {
+        "id": "e03_pout",
+        "group": "expression",
+        "do": "Change only her facial expression to an annoyed sulky pout with light blush on her cheeks and ears. Keep pose, short hair, outfit and background unchanged."
+      },
+      {
+        "id": "e04_surprise",
+        "group": "expression",
+        "do": "Change only her facial expression to flustered surprise, eyes slightly widened with a soft blush on her cheeks. Keep pose, short hair, outfit and background unchanged."
+      },
+      {
+        "id": "e05_seductive",
+        "group": "expression",
+        "do": "Change only her facial expression to an intense seductive half-lidded gaze with softly parted lips and subtle blush. Keep pose, short hair, outfit and background unchanged."
+      },
+      {
+        "id": "m01_mouth_open",
+        "group": "mouth",
+        "do": "Change only her mouth: open naturally as if pronouncing 'ah', upper teeth slightly visible. Everything else unchanged."
+      },
+      {
+        "id": "m02_mouth_half",
+        "group": "mouth",
+        "do": "Change only her mouth: slightly parted as if mid-word 'uh'. Everything else unchanged."
+      },
+      {
+        "id": "m04_mouth_e",
+        "group": "mouth",
+        "do": "Change only her mouth: slightly wider horizontal mouth shape as if pronouncing 'eh' or 'ee'. Everything else unchanged."
+      },
+      {
+        "id": "m05_mouth_o",
+        "group": "mouth",
+        "do": "Change only her mouth: softly rounded small opening as if pronouncing 'oh' or 'oo'. Everything else unchanged."
+      },
+      {
+        "id": "m03_eyes_closed",
+        "group": "mouth",
+        "do": "Change only her eyes: gently closed in a natural blink. Everything else unchanged."
+      },
+      {
+        "id": "m06_eyes_half",
+        "group": "mouth",
+        "do": "Change only her eyes: relaxed half-lidded drowsy eyes, eyelids halfway down. Everything else unchanged."
+      },
+      {
+        "id": "o01_casual_loft",
+        "group": "outfit",
+        "label": "다락방 언더붑 탑",
+        "do": "Change only her outfit to an ultra-short cropped off-shoulder charcoal tank top showing subtle underboob and her toned abs, and tiny black lace boyshort panties, bare legs, barefoot. Keep exact face, head position, short black hair, voluptuous bust, pose and plain grey background."
+      },
+      {
+        "id": "o02_sheer_shirt",
+        "group": "outfit",
+        "label": "오픈 시스루 셔츠",
+        "do": "Change only her outfit to an unbuttoned sheer translucent white shirt hanging loosely open over a sleek black micro string bikini bra and panties, showing deep cleavage and toned abs, bare legs. Keep exact face, head position, short black hair, pose and plain grey background."
+      },
+      {
+        "id": "o03_lingerie_harness",
+        "group": "outfit",
+        "label": "레이스·하네스",
+        "do": "Change only her outfit to a sexy black sheer lace micro shelf bra, matching black g-string panties, and thin black leather chest and waist harness straps over her toned abs. Keep exact face, head position, short black hair, pose and plain grey background."
+      },
+      {
+        "id": "p01_lean_close",
+        "group": "pose",
+        "label": "작업대 밀착",
+        "do": "Same woman and skimpy signature outfit, upper body close-up, leaning forward resting her chin on one hand with both arms visible, deep cleavage emphasized, looking closely at viewer with a cool playful gaze. Plain neutral light grey studio background."
+      },
+      {
+        "id": "p02_sit_cross",
+        "group": "pose",
+        "label": "소파 다리꼬기",
+        "do": "Same woman and skimpy signature outfit, knee-up shot sitting comfortably with legs crossed and both hands visible, leaning back slightly showing toned abs and cleavage, looking at viewer. Plain neutral light grey studio background."
+      },
+      {
+        "id": "p03_lie_side",
+        "group": "pose",
+        "label": "침대 옆으로 눕기",
+        "do": "Same woman wearing ultra-short cropped charcoal tank top and tiny black lace boyshorts, lying on her side propped up on one elbow, other hand on hip, both arms visible, voluptuous curves and toned waist, looking at viewer. Plain neutral light grey studio background."
+      },
+      {
+        "id": "p04_look_back",
+        "group": "pose",
+        "label": "어깨 너머 뒤돌아보기",
+        "do": "Same woman and skimpy signature outfit, upper body standing with her back partially turned, bare shoulders and arched back, glancing back over her shoulder at the viewer with an alluring gaze. Plain neutral light grey studio background."
+      }
+    ],
+    "backgrounds": [
+      {
+        "id": "bg01_guild_lounge",
+        "label": "아늑한 길드 라운지 홀",
+        "scene": "eye-level 2.5d visual novel interior background art of a warm cozy fantasy wood tavern and guild lounge, wide open wooden floor across bottom center, glowing fireplace and potion shelf in back, warm lantern light, rich detailed 2.5d anime art, no people",
+        "loras": [
+          {
+            "file": "Anima_detailer_by_Volnovik_v2.safetensors",
+            "strength": 0.35
+          }
+        ]
+      },
+      {
+        "id": "bg02_alchemy_atelier",
+        "label": "마법·연금 공방 작업실",
+        "scene": "eye-level 2.5d visual novel interior background art of a charming cozy magic craft atelier room, wide open wooden floor across bottom center, glowing crystal jars and wooden bookshelves along back wall, warm evening sunlight, no people",
+        "loras": [
+          {
+            "file": "Anima_detailer_by_Volnovik_v2.safetensors",
+            "strength": 0.35
+          }
+        ]
+      },
+      {
+        "id": "bg03_cabin_bedroom",
+        "label": "다락방 아늑한 침실 (밤)",
+        "scene": "eye-level high-density visual novel interior art of a cozy timber loft bedroom at night, wide open floor across bottom center, plush warm bed with soft cream quilt set back, glowing amber bedside lantern, starry forest window, no people",
+        "loras": [
+          {
+            "file": "AnimeNight_(Background)_(Anima)_(AD).safetensors",
+            "strength": 0.34
+          },
+          {
+            "file": "Anima_detailer_by_Volnovik_v2.safetensors",
+            "strength": 0.35
+          }
+        ]
+      },
+      {
+        "id": "bg04_starlit_balcony",
+        "label": "별빛 숲 테라스 (밤)",
+        "scene": "eye-level high-density visual novel background art of a quiet wooden balcony terrace overlooking a magical moonlit forest at night, clear open floor in bottom center, warm hanging fairy lanterns and starry sky, no people",
+        "loras": [
+          {
+            "file": "AnimeNight_(Background)_(Anima)_(AD).safetensors",
+            "strength": 0.38
+          }
+        ]
+      },
+      {
+        "id": "bg05_sunset_village",
+        "label": "노을 지는 숲속 광장",
+        "scene": "eye-level high-density visual novel background art of a picturesque cobblestone fantasy town lane at golden sunset dusk, wide open walkway in bottom center, warm glowing cottage windows and flowers along sides, no people",
+        "loras": [
+          {
+            "file": "AnimeSunset_(Background)_(Anima)_(AD).safetensors",
+            "strength": 0.42
+          }
+        ]
+      },
+      {
+        "id": "bg06_private_hot_bath",
+        "label": "프라이빗 노천 온천 정원",
+        "scene": "eye-level high-density visual novel background art of a serene private wooden outdoor hot spring deck at night, clear foreground wooden walkway, gentle steam and warm stone lantern glow under moonlit pines, no people",
+        "loras": [
+          {
+            "file": "AnimeNight_(Background)_(Anima)_(AD).safetensors",
+            "strength": 0.35
+          }
+        ]
+      }
+    ],
+    "foregrounds": [
+      {
+        "id": "fg01_tavern_counter",
+        "label": "전경 · 원목 라운지 카운터",
+        "stance_bind": "lean_workbench",
+        "spot": "left:0;right:0;bottom:0;width:100%;height:25%",
+        "prompt": "isolated foreground object at bottom edge only, warm carved oak wood tavern bar counter top across bottom 24 percent of frame, ceramic mug and small glowing lantern on corner, upper 74 percent solid uniform neutral grey background, no people",
+        "loras": [
+          {
+            "file": "Anima_detailer_by_Volnovik_v2.safetensors",
+            "strength": 0.32
+          }
+        ]
+      },
+      {
+        "id": "fg02_plush_quilt",
+        "label": "전경 · 다락방 포근한 이불",
+        "stance_bind": "lie_bed",
+        "spot": "left:0;right:0;bottom:0;width:100%;height:24%",
+        "prompt": "isolated foreground object at bottom edge only, soft plush warm cream wool bed quilt blanket across bottom foreground, upper 75 percent solid uniform neutral grey background, no people",
+        "loras": [
+          {
+            "file": "Anima_detailer_by_Volnovik_v2.safetensors",
+            "strength": 0.3
+          }
+        ]
+      },
+      {
+        "id": "fg03_guild_table",
+        "label": "전경 · 길드 티테이블 상판",
+        "stance_bind": "sit_sofa",
+        "spot": "left:0;right:0;bottom:0;width:100%;height:24%",
+        "prompt": "isolated foreground object at bottom edge only, polished warm wood lounge coffee table surface across bottom 23 percent of frame, teacup and small notebook on corner, upper 75 percent solid uniform neutral grey background, no people",
+        "loras": [
+          {
+            "file": "Anima_detailer_by_Volnovik_v2.safetensors",
+            "strength": 0.3
+          }
+        ]
+      }
+    ],
+    "props": [
+      {
+        "id": "warm_tea_mug",
+        "label": "따뜻한 티 머그잔",
+        "prompt": "a cozy ceramic mug with gentle warm steam rising on a wooden coaster"
+      }
+    ]
+  },
+  "bust_tier": "muscular_alpha",
+  "gender": "male",
+  "species": "furry_wolf",
+  "species_kind": "furry",
+  "furry_style": "western_furry",
+  "style_loras": [
+    {
+      "file": "better-furry-v2-anima.safetensors",
+      "strength": 0.55
+    },
+    {
+      "file": "furrytoon.safetensors",
+      "strength": 0.45
+    }
+  ],
+  "height_tier": "tall_alpha",
+  "hip_tier": "balanced",
+  "accessories": "black leather collar strap with silver metal ring at throat",
+  "body_guide": {
+    "choker": true,
+    "neck_ratio": {
+      "stand": 0.58,
+      "sit_sofa": 0.62,
+      "lie_bed": 0.62,
+      "look_back": 0.62
+    }
+  },
+  "custom_slots": [],
+  "adult_stances": [
+    {
+      "id": "adult_m01_unbutton_tease",
+      "label": "🔥 도입 · 셔츠 풀며 내려다보기 (POV)",
+      "stage": "foreplay",
+      "rhythm": 0.25,
+      "steps": 15,
+      "loras": [],
+      "prompt": "1boy, solo, low angle pov looking up, unbuttoning and pulling open his shirt with one hand revealing sculpted bare chest and abs, leaning over viewer on bed in warm cozy timber cabin loft bedroom, intense magnetic half-lidded gaze, soft sleek silky silver-grey fur matching face"
+    },
+    {
+      "id": "adult_m02_kabedon_kiss",
+      "label": "🔥 애무 · 위에서 덮쳐 밀착 키스 직전 (POV)",
+      "stage": "foreplay",
+      "rhythm": 0.38,
+      "steps": 15,
+      "loras": [],
+      "prompt": "first-person pov lying on bed looking up, 1boy shirtless muscular upper body pinning above viewer on bed in warm cozy timber cabin loft bedroom, one strong hand resting beside viewer's head on pillow, leaning close down toward viewer's lips with intense affectionate eyes and parted breath, soft sleek silky silver-grey fur matching face"
+    },
+    {
+      "id": "adult_m03_neck_nuzzle",
+      "label": "🔥 애무 · 손목 잡고 깊게 끌어안기 (POV)",
+      "stage": "foreplay",
+      "rhythm": 0.45,
+      "steps": 15,
+      "loras": [],
+      "prompt": "first-person pov close-up, 1boy completely nude muscular torso leaning closely into viewer in warm cozy timber cabin loft bedroom, gently holding viewer's hand against his warm broad chest, flushed breathy expression looking deeply into viewer's eyes, warm romantic bedside lighting, soft sleek silky silver-grey fur matching face, uncensored"
+    },
+    {
+      "id": "adult_m04_solo_display",
+      "label": "🔥 포즈 · 침대 위 전신 탈의 나른한 유혹 (단독)",
+      "stage": "foreplay",
+      "rhythm": 0.35,
+      "steps": 16,
+      "loras": [],
+      "prompt": "1boy, solo, completely nude adult male reclining back against pillows on bed in warm cozy timber cabin loft bedroom, muscular chest, chiseled abs, erect penis, one arm resting behind head, confident sultry inviting gaze at viewer, warm romantic lighting, soft sleek silky silver-grey fur matching face, uncensored"
+    },
+    {
+      "id": "adult_m05_top_missionary_pov",
+      "label": "🔥 체위 · 위에서 리드하는 대면 밀착 (POV)",
+      "stage": "main",
+      "rhythm": 0.72,
+      "steps": 16,
+      "loras": [],
+      "prompt": "first-person female viewer pov looking up on bed, 1boy completely nude muscular chest and abs hovering closely over viewer between viewer's legs in warm cozy timber cabin loft bedroom, sweat sheen on broad shoulders and abs, intense passionate flushed gaze looking down at viewer, soft sleek silky silver-grey fur matching face, uncensored"
+    },
+    {
+      "id": "adult_m06_lap_embrace_pov",
+      "label": "🔥 체위 · 무릎 위에 앉혀 허리 감싸안기 (POV)",
+      "stage": "main",
+      "rhythm": 0.68,
+      "steps": 16,
+      "loras": [],
+      "prompt": "first-person close-up pov facing him, 1boy completely nude sitting upright on bed in warm cozy timber cabin loft bedroom holding viewer closely against his muscular chest and abs with strong arms, heavy breathy passionate expression, sweat droplets, warm romantic lighting, soft sleek silky silver-grey fur matching face, uncensored"
+    },
+    {
+      "id": "adult_m07_side_spoon_pov",
+      "label": "🔥 체위 · 옆으로 누워 품에 가두기 (POV)",
+      "stage": "main",
+      "rhythm": 0.55,
+      "steps": 16,
+      "loras": [],
+      "prompt": "first-person pov lying on side on bed, 1boy completely nude lying closely facing viewer in warm cozy timber cabin loft bedroom, one muscular arm wrapped protectively toward viewer, tender passionate half-lidded eyes up close, warm amber bedside glow, soft sleek silky silver-grey fur matching face, uncensored"
+    },
+    {
+      "id": "adult_m08_afterglow",
+      "label": "🔥 여운 · 땀 흘리며 나른하게 미소 짓는 침대",
+      "stage": "afterglow",
+      "rhythm": 0.2,
+      "steps": 15,
+      "loras": [],
+      "prompt": "1boy, solo, shirtless nude lying relaxed on rumpled sheets in warm cozy timber cabin loft bedroom after intimacy, light sweat sheen on muscular chest and collarbone, soft fond affectionate smile looking at viewer beside him, gently reaching one hand toward viewer, warm dim lighting, soft sleek silky silver-grey fur matching face"
+    }
+  ]
+}

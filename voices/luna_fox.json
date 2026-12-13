@@ -1,0 +1,24 @@
+{
+  "_note": "마법사 생성 캐릭터 '루나' 오리지널 보이스 프로필 (🦊 여우 수인 전용 · 요염·장난 허스키 메조 (콩~ / 후훗 톤))",
+  "gender": "female",
+  "ref_wav": "voices/luna_fox_ref_short.wav",
+  "ref_text": "콩~? 어서 와! 꼬리 살랑이는 거 다 들켰네~ 이리 와서 내 옆에 딱 붙어 앉아.",
+  "lang": "korean",
+  "seed": -1,
+  "temp": 0.86,
+  "sub_temp": 0.78,
+  "rep_pen": 1.06,
+  "preserve_prosody": true,
+  "sps": 5.9,
+  "only_speed_up": true,
+  "final_speed": 1.0,
+  "max_pause": 0.52,
+  "semitones": 0.0,
+  "presence": 1.5,
+  "_voicedesign_origin": {
+    "instruct": "23-year-old adult Korean woman, alluring playful medium-husky fox-girl voice, warm velvety resonance, mischievous smiling cadence, affectionate native Seoul Korean intonation",
+    "lang": "korean",
+    "seed": 110
+  },
+  "ref_text_file": "콩~? 어서 와! 꼬리 살랑이는 거 다 들켰네~ 이리 와서 내 옆에 딱 붙어 앉아."
+}

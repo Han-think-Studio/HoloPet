@@ -1,0 +1,799 @@
+{
+  "_note": "사용자 마법사 생성 캐릭터 '루나' (23세 · 여성 · 🦊✨ 정통 풀 퍼리 · 여우 수인 (Anthro Fox · 글로벌 팬덤 1티어) · 🐾 퍼리 길드 라운지 · 아늑한 마법 공방/선술집)",
+  "name": "루나",
+  "engine_profile": "anima_turbo",
+  "engine_unet": "anima\\indigo_Furrymix_Anima_v1.5_Beta_fin.safetensors",
+  "width": 832,
+  "height": 1216,
+  "seed": 3101,
+  "quality": "masterpiece, best quality, newest, highres, sensitive",
+  "identity": "1girl, solo, adult female, 23 years old, @mikus-style, kemono, furry, anthro, ultra-fluffy plush fur, big fluffy paws, cute expressive animal muzzle, fluffy cheek fur, furry, furry female, anthro, fox furry, vulpine anthro woman, covered in ultra-soft sleek warm golden-orange fur with white chest and belly fur, large pointed fluffy fox ears with dark tips, huge lush fluffy warm golden-orange fox tail with white tip, cute delicate paws, adorable charming anthropomorphic furry female face, cute short soft animal snout and tiny nose, big sparkling expressive anime-inspired animal eyes, fluffy soft cheek fur tufts, warm cheerful smile, bright playful teasing expression, sparkling lively eyes, cute mischievous slight smirk, very long straight silky warm golden-orange hair reaching her waist, neatly parted with soft side-swept bangs framing the face, hair falling behind both shoulders, slender glamorous hourglass figure, large full round breasts, deep cleavage, narrow cinched waist, slim proportionate hips, smooth slender waist and flat midriff, slim proportionate hips, softly curved pelvis, toned thighs, well-proportioned balanced stature, slender toned legs, beautiful detailed eyes",
+  "preset_identity": "1girl, solo, adult female, 23 years old, @mikus-style, kemono, furry, anthro, ultra-fluffy plush fur, big fluffy paws, cute expressive animal muzzle, fluffy cheek fur, furry, furry female, anthro, fox furry, vulpine anthro woman, covered in ultra-soft sleek warm golden-orange fur with white chest and belly fur, large pointed fluffy fox ears with dark tips, huge lush fluffy warm golden-orange fox tail with white tip, cute delicate paws, adorable charming anthropomorphic furry female face, cute short soft animal snout and tiny nose, big sparkling expressive anime-inspired animal eyes, fluffy soft cheek fur tufts, warm cheerful smile, bright playful teasing expression, sparkling lively eyes, cute mischievous slight smirk, very long straight silky warm golden-orange hair reaching her waist, neatly parted with soft side-swept bangs framing the face, hair falling behind both shoulders, slender glamorous hourglass figure, large full round breasts, deep cleavage, narrow cinched waist, slim proportionate hips, smooth slender waist and flat midriff, slim proportionate hips, softly curved pelvis, toned thighs, well-proportioned balanced stature, slender toned legs, beautiful detailed eyes",
+  "outfits": {
+    "signature": "tiny black plunging halter leather micro bra-top showing deep cleavage and voluptuous bust, cropped dark leather techwear jacket hanging open off both bare shoulders, fully exposed toned 11-line abs and navel, ultra-short low-rise black leather micro miniskirt with front double slits, thin black choker, silver hoop earrings, black lace-up ankle boots",
+    "casual_loft": "cropped ultra-short off-shoulder charcoal tank top showing underboob and toned abs, tiny black lace boyshort panties, bare legs, barefoot, thin black choker, silver hoop earrings",
+    "sheer_shirt": "unbuttoned sheer wet-look translucent white shirt hanging open over bare cleavage and sleek black micro string bikini bra and panties, exposed toned abs, bare legs, thin black choker, silver hoop earrings",
+    "lingerie": "sexy black sheer lace micro shelf bra pushing up large breasts, matching black g-string panties, thin black leather chest and waist harness straps over toned abs, thin black choker, silver hoop earrings",
+    "undressed": "completely nude, naked, uncensored, nipples, large breasts, toned abs, thin black choker, silver hoop earrings"
+  },
+  "outfit_stages": {
+    "stages": [
+      {
+        "id": "signature",
+        "label": "① 시그니처 대표 의상",
+        "group": "daily",
+        "prompt": "wearing a stylish cropped dark velvet tavern corset vest over an off-shoulder cream peasant blouse showing cleavage, short pleated leather-trimmed skirt, lace-up adventurer boots, gold pendant, thin gold stud earrings, soft sleek warm golden-orange fur matching face",
+        "loras": [],
+        "expose": false
+      },
+      {
+        "id": "mechanic_denim",
+        "label": "② 정비소 크롭집업·데님숏",
+        "group": "work",
+        "prompt": "wearing unzipped cropped sleeveless dark grey mechanic hoodie vest over a tight white cropped sports tank top, deep cleavage, exposed toned 11-line abs, ultra-short frayed blue micro denim shorts, fingerless work gloves, thin gold stud earrings, soft sleek warm golden-orange fur matching face, even soft front studio lighting",
+        "loras": [
+          {
+            "file": "Micro Denim Shorts Anima.safetensors",
+            "strength": 0.4
+          }
+        ],
+        "neg_extra": "tanned skin, dark skin, bronze skin, oily skin, leather jacket, long pants",
+        "clean_neg_extra": "leather jacket, biker jacket, black leather skirt",
+        "expose": false
+      },
+      {
+        "id": "y2k_offshoulder_knit",
+        "label": "③ Y2K 오프숄더 지퍼니트",
+        "group": "daily",
+        "prompt": "wearing tight off-shoulder foldover grey Y2K zipper rib-knit crop sweater showing bare shoulders and subtle cleavage, exposed toned midriff and 11-line abs, sleek black pleated micro miniskirt, bare legs, thin gold stud earrings, soft sleek warm golden-orange fur matching face, even front studio lighting",
+        "loras": [
+          {
+            "file": "Y2KFoldZipperKnitSweaterAnima.safetensors",
+            "strength": 0.4
+          }
+        ],
+        "neg_extra": "tanned skin, dark skin, bronze skin, oily skin, leather jacket",
+        "clean_neg_extra": "leather jacket, biker jacket, leather bra",
+        "expose": false
+      },
+      {
+        "id": "casual_loft",
+        "label": "④ 다락방 언더붑 탑",
+        "group": "home",
+        "prompt": "wearing ultra-short cropped charcoal off-shoulder rib-knit tank top showing subtle underboob and deep cleavage, fully exposed toned 11-line abs and navel, tiny black floral lace boyshort panties, bare legs, barefoot, thin gold stud earrings, soft sleek warm golden-orange fur matching face",
+        "loras": [],
+        "neg_extra": "tanned skin, dark skin, bronze skin",
+        "clean_neg_extra": "leather jacket, biker jacket, black jacket, boots",
+        "expose": false
+      },
+      {
+        "id": "cyber_latex_dress",
+        "label": "⑤ 사이버 바 플런지 미니드레스",
+        "group": "night_out",
+        "prompt": "wearing sleek form-fitting black plunge halter mini dress with deep V-neck cleavage and open waist cutouts, hugging slender hourglass waist and hips, bare legs, strappy black heels, thin gold stud earrings, soft sleek warm golden-orange fur matching face, even soft front studio lighting",
+        "loras": [
+          {
+            "file": "FayePlungeLatexMiniDressAnima.safetensors",
+            "strength": 0.42
+          }
+        ],
+        "neg_extra": "tanned skin, dark skin, bronze skin, brown skin, backlighting, leather jacket",
+        "clean_neg_extra": "leather jacket, biker jacket, separate skirt",
+        "expose": false
+      },
+      {
+        "id": "sirah_mesh_halter",
+        "label": "외출 · 시라 시스루 레이스 홀터탑",
+        "group": "night_out",
+        "prompt": "see-through, halterneck, lace, black shirt, wearing fitted sheer black floral lace halter crop top with deep plunging cleavage, exposed toned 11-line abs, low-rise black leather micro miniskirt, thin gold stud earrings, soft sleek warm golden-orange fur matching face, even front studio lighting",
+        "loras": [
+          {
+            "file": "SirahMeshTopAnima.safetensors",
+            "strength": 0.34
+          }
+        ],
+        "neg_extra": "tanned skin, dark skin, bronze skin, oily skin, leather jacket",
+        "clean_neg_extra": "leather jacket, biker jacket, coat",
+        "expose": false
+      },
+      {
+        "id": "stalker_spy_suit",
+        "label": "사이버 · 택티컬 스파이 바디수트",
+        "group": "work",
+        "prompt": "af_stalkerspy, bodysuit, black_gloves, wearing sleek form-fitting dark tactical cyber spy bodysuit with front zipper slightly lowered showing cleavage, fingerless black tactical gloves, hugging hourglass waist and slender legs, thin gold stud earrings, soft sleek warm golden-orange fur matching face",
+        "loras": [
+          {
+            "file": "AF_StalkerSpy_ANM.safetensors",
+            "strength": 0.44
+          }
+        ],
+        "neg_extra": "tanned skin, dark skin, bronze skin, loose jacket, skirt",
+        "clean_neg_extra": "leather jacket, biker jacket, miniskirt",
+        "expose": false
+      },
+      {
+        "id": "ck_sport_set",
+        "label": "홈 · 캘빈 스포티 언더웨어",
+        "group": "home",
+        "prompt": "calvin klein, underwear, underwear writing, wearing sporty grey-and-black cotton scoop-neck bralette with white logo elastic band and matching bikini briefs, fully exposed toned 11-line abs and slender thighs, barefoot, thin gold stud earrings, soft sleek warm golden-orange fur matching face, bright even front studio lighting",
+        "loras": [
+          {
+            "file": "CalvinKleinAnima.safetensors",
+            "strength": 0.44
+          }
+        ],
+        "neg_extra": "tan, tanned skin, dark skin, bronze skin, oily skin, jacket, shirt, skirt, pants",
+        "clean_neg_extra": "leather jacket, biker jacket, boots, skirt",
+        "expose": false
+      },
+      {
+        "id": "virgin_killer_knit",
+        "label": "⑥ 백리스 버진킬러 스웨터",
+        "group": "home",
+        "prompt": "virgin killer sweater, wearing sleeveless light grey ribbed turtleneck halter backless knit sweater dress with deep side and chest cutouts showing sideboob and bare hips, no underwear visible, bare legs, barefoot, thin gold stud earrings, soft sleek warm golden-orange fur matching face, even front studio lighting",
+        "loras": [
+          {
+            "file": "virgin_killer_sweaterAnima1.25.safetensors",
+            "strength": 0.42
+          }
+        ],
+        "neg_extra": "tanned skin, dark skin, bronze skin, oily plastic skin, leather jacket, skirt, pants",
+        "clean_neg_extra": "leather jacket, biker jacket, black jacket, boots",
+        "expose": true
+      },
+      {
+        "id": "silk_night_slip",
+        "label": "⑦ 다크 새틴 나이트 슬립",
+        "group": "night",
+        "prompt": "wearing thin spaghetti-strap glossy midnight-black silk satin chemise nightgown slip dress with delicate lace trim along deep cleavage, ultra-short hem over bare slender thighs, barefoot, thin gold stud earrings, soft sleek warm golden-orange fur matching face, even front studio lighting",
+        "loras": [
+          {
+            "file": "Shiro_Outfit_PlayfulSlipDress_ANIMA.safetensors",
+            "strength": 0.38
+          }
+        ],
+        "neg_extra": "tanned skin, dark skin, bronze skin, oily skin, leather jacket, long gown",
+        "clean_neg_extra": "leather jacket, biker jacket, boots",
+        "expose": false
+      },
+      {
+        "id": "sheer_shirt",
+        "label": "⑧ 오픈 화이트 시스루 셔츠",
+        "group": "night",
+        "prompt": "wearing an oversized sheer translucent crisp white button-up shirt hanging loosely unbuttoned over a sleek black string bikini bra and matching black string panties, deep cleavage, exposed toned 11-line abs, bare legs, barefoot, thin gold stud earrings, soft sleek warm golden-orange fur matching face, bright even front studio lighting",
+        "loras": [],
+        "neg_extra": "tan, tanned skin, dark skin, bronze skin, brown skin, oily plastic skin, warm backlighting, silhouette shadow, two-tone skin, long gown, veil",
+        "clean_neg_extra": "leather jacket, biker jacket, black jacket, boots",
+        "expose": true
+      },
+      {
+        "id": "sheer_bodysuit",
+        "label": "⑨ 하이레그 시스루 바디수트",
+        "group": "adult",
+        "prompt": "wearing ultra-sheer black mesh high-leg sleeveless bodysuit leotard clinging tightly to voluptuous breasts and toned 11-line abs, high-cut hip straps exposing slender thighs, nipples subtly visible through sheer mesh, barefoot, thin gold stud earrings, soft sleek warm golden-orange fur matching face, even front studio lighting",
+        "loras": [
+          {
+            "file": "SheerLeotardAnima.safetensors",
+            "strength": 0.38
+          }
+        ],
+        "neg_extra": "tan, tanned skin, dark skin, bronze skin, brown skin, oily plastic skin, backlighting, two-tone skin, leather jacket",
+        "clean_neg_extra": "leather jacket, biker jacket, skirt, pants, boots",
+        "expose": true
+      },
+      {
+        "id": "lingerie_harness",
+        "label": "⑩ 레이스·가죽 하네스",
+        "group": "adult",
+        "prompt": "wearing sexy sheer black floral lace micro cup bra pushing up voluptuous breasts, thin black leather body harness straps neatly across chest and toned 11-line abs, matching tiny black lace g-string panties, bare legs, barefoot, thin gold stud earrings, nipples subtly visible, soft sleek warm golden-orange fur matching face, bright even front studio lighting",
+        "loras": [
+          {
+            "file": "CatzoHarnessesAnima.safetensors",
+            "strength": 0.36
+          }
+        ],
+        "neg_extra": "tan, tanned skin, dark skin, bronze skin, brown skin, oily plastic skin, shiny mannequin skin, two-tone skin, wings, double collar, extra neck ring, elongated neck",
+        "clean_neg_extra": "leather jacket, biker jacket, black jacket, skirt, boots",
+        "expose": true
+      },
+      {
+        "id": "nude",
+        "label": "⑪ 완전 탈의 (알몸)",
+        "group": "adult",
+        "prompt": "completely nude, naked, no clothes, no bra, no panties, uncensored, nipples, realistic pussy, large full round breasts, toned defined 11-line abs, slim proportionate hips, bare legs, barefoot, wearing only thin black choker and small silver hoop earrings, soft sleek warm golden-orange fur matching face",
+        "loras": [
+          {
+            "file": "AnimaB1-NP52i_V1_16_16_came.safetensors",
+            "strength": 0.5
+          },
+          {
+            "file": "VIA_Realistic_Pussy_Anima.safetensors",
+            "strength": 0.46
+          }
+        ],
+        "neg_extra": "bra, panties, underwear, bikini, shirt, skirt, jacket, bodysuit, flesh-colored clothes, tan, tanned skin, dark skin, censor, mosaic, bar censor",
+        "clean_neg_extra": "leather jacket, biker jacket, black jacket, boots",
+        "expose": true
+      }
+    ]
+  },
+  "preset_outfit": "tiny black plunging halter leather micro bra-top showing deep cleavage and voluptuous bust, cropped dark leather techwear jacket hanging open off both bare shoulders, fully exposed toned 11-line abs and navel, ultra-short low-rise black leather micro miniskirt with front double slits, thin black choker, silver hoop earrings, black lace-up ankle boots",
+  "negative": "nsfw, explicit, nude, nipples, short hair, bob cut, pixie cut, twin tails, updo, bun, huge breasts, flat chest, small breasts, huge hips, overly thick thighs, short legs, stunted, human face, human skin, human ears, feral, quadruped, creepy, uncanny, bad anatomy, bad hands, extra fingers, missing fingers, extra limbs, cropped, out of frame, text, watermark, signature, realistic, photo, 3d, worst quality, low quality, child, children, kid, loli, shota, underage, minor, teen, teenager, school uniform, multiple girls, fat, chubby, large head",
+  "preset_negative": "nsfw, explicit, nude, nipples, short hair, bob cut, pixie cut, twin tails, updo, bun, huge breasts, flat chest, small breasts, huge hips, overly thick thighs, short legs, stunted, human face, human skin, human ears, feral, quadruped, creepy, uncanny, bad anatomy, bad hands, extra fingers, missing fingers, extra limbs, cropped, out of frame, text, watermark, signature, realistic, photo, 3d, worst quality, low quality, child, children, kid, loli, shota, underage, minor, teen, teenager, school uniform, multiple girls, fat, chubby, large head",
+  "preset_quality": "masterpiece, best quality, newest, highres, sensitive",
+  "shots": [
+    {
+      "id": "01_front_portrait",
+      "outfit": "signature",
+      "scene": "upper body portrait from thighs up, facing viewer, both arms visible, looking at viewer, cool alluring subtle expression, plain light grey studio background, soft studio lighting"
+    },
+    {
+      "id": "02_full_body",
+      "outfit": "signature",
+      "scene": "full body, standing facing viewer with weight on one leg and one hand on her hip, other arm relaxed at side, both arms visible, head to toe in frame including boots, looking at viewer, plain light grey studio background, soft studio lighting"
+    }
+  ],
+  "pack": {
+    "mode": "fullbody",
+    "base": "images/luna_fox/02_full_body.png",
+    "base_face": "images/luna_fox/03_closeup_master.png",
+    "head_box": null,
+    "edit_profile": "anima_turbo",
+    "keep": "Keep the exact same anthro fox furry female character (루나): anthropomorphic furry fox muzzle, warm golden-orange and white fur markings, large fox ears, and huge fluffy fox tail, very long straight silky warm golden-orange hair reaching her waist, neatly parted with soft side-swept bangs framing the face, hair falling behind both shoulders.",
+    "edits": [
+      {
+        "id": "i_neutral",
+        "group": "idle",
+        "do": "Change only her facial expression to a calm, cool relaxed neutral face with lips gently closed and natural eyes. Keep pose, short hair, outfit and background unchanged."
+      },
+      {
+        "id": "e01_smile",
+        "group": "expression",
+        "do": "Change only her facial expression to a soft, genuine warm smile with lips gently closed. Keep pose, short hair, outfit and background unchanged."
+      },
+      {
+        "id": "e02_tease",
+        "group": "expression",
+        "do": "Change only her facial expression to a cool playful teasing smirk with one eyebrow slightly raised. Keep pose, short hair, outfit and background unchanged."
+      },
+      {
+        "id": "e03_pout",
+        "group": "expression",
+        "do": "Change only her facial expression to an annoyed sulky pout with light blush on her cheeks and ears. Keep pose, short hair, outfit and background unchanged."
+      },
+      {
+        "id": "e04_surprise",
+        "group": "expression",
+        "do": "Change only her facial expression to flustered surprise, eyes slightly widened with a soft blush on her cheeks. Keep pose, short hair, outfit and background unchanged."
+      },
+      {
+        "id": "e05_seductive",
+        "group": "expression",
+        "do": "Change only her facial expression to an intense seductive half-lidded gaze with softly parted lips and subtle blush. Keep pose, short hair, outfit and background unchanged."
+      },
+      {
+        "id": "m01_mouth_open",
+        "group": "mouth",
+        "do": "Change only her mouth: open naturally as if pronouncing 'ah', upper teeth slightly visible. Everything else unchanged."
+      },
+      {
+        "id": "m02_mouth_half",
+        "group": "mouth",
+        "do": "Change only her mouth: slightly parted as if mid-word 'uh'. Everything else unchanged."
+      },
+      {
+        "id": "m04_mouth_e",
+        "group": "mouth",
+        "do": "Change only her mouth: slightly wider horizontal mouth shape as if pronouncing 'eh' or 'ee'. Everything else unchanged."
+      },
+      {
+        "id": "m05_mouth_o",
+        "group": "mouth",
+        "do": "Change only her mouth: softly rounded small opening as if pronouncing 'oh' or 'oo'. Everything else unchanged."
+      },
+      {
+        "id": "m03_eyes_closed",
+        "group": "mouth",
+        "do": "Change only her eyes: gently closed in a natural blink. Everything else unchanged."
+      },
+      {
+        "id": "m06_eyes_half",
+        "group": "mouth",
+        "do": "Change only her eyes: relaxed half-lidded drowsy eyes, eyelids halfway down. Everything else unchanged."
+      },
+      {
+        "id": "o01_casual_loft",
+        "group": "outfit",
+        "label": "다락방 언더붑 탑",
+        "do": "Change only her outfit to an ultra-short cropped off-shoulder charcoal tank top showing subtle underboob and her toned abs, and tiny black lace boyshort panties, bare legs, barefoot. Keep exact face, head position, short black hair, voluptuous bust, pose and plain grey background."
+      },
+      {
+        "id": "o02_sheer_shirt",
+        "group": "outfit",
+        "label": "오픈 시스루 셔츠",
+        "do": "Change only her outfit to an unbuttoned sheer translucent white shirt hanging loosely open over a sleek black micro string bikini bra and panties, showing deep cleavage and toned abs, bare legs. Keep exact face, head position, short black hair, pose and plain grey background."
+      },
+      {
+        "id": "o03_lingerie_harness",
+        "group": "outfit",
+        "label": "레이스·하네스",
+        "do": "Change only her outfit to a sexy black sheer lace micro shelf bra, matching black g-string panties, and thin black leather chest and waist harness straps over her toned abs. Keep exact face, head position, short black hair, pose and plain grey background."
+      },
+      {
+        "id": "p01_lean_close",
+        "group": "pose",
+        "label": "작업대 밀착",
+        "do": "Same woman and skimpy signature outfit, upper body close-up, leaning forward resting her chin on one hand with both arms visible, deep cleavage emphasized, looking closely at viewer with a cool playful gaze. Plain neutral light grey studio background."
+      },
+      {
+        "id": "p02_sit_cross",
+        "group": "pose",
+        "label": "소파 다리꼬기",
+        "do": "Same woman and skimpy signature outfit, knee-up shot sitting comfortably with legs crossed and both hands visible, leaning back slightly showing toned abs and cleavage, looking at viewer. Plain neutral light grey studio background."
+      },
+      {
+        "id": "p03_lie_side",
+        "group": "pose",
+        "label": "침대 옆으로 눕기",
+        "do": "Same woman wearing ultra-short cropped charcoal tank top and tiny black lace boyshorts, lying on her side propped up on one elbow, other hand on hip, both arms visible, voluptuous curves and toned waist, looking at viewer. Plain neutral light grey studio background."
+      },
+      {
+        "id": "p04_look_back",
+        "group": "pose",
+        "label": "어깨 너머 뒤돌아보기",
+        "do": "Same woman and skimpy signature outfit, upper body standing with her back partially turned, bare shoulders and arched back, glancing back over her shoulder at the viewer with an alluring gaze. Plain neutral light grey studio background."
+      }
+    ],
+    "backgrounds": [
+      {
+        "id": "bg01_guild_lounge",
+        "label": "아늑한 길드 라운지 홀",
+        "scene": "eye-level 2.5d visual novel interior background art of a warm cozy fantasy wood tavern and guild lounge, wide open wooden floor across bottom center, glowing fireplace and potion shelf in back, warm lantern light, rich detailed 2.5d anime art, no people",
+        "loras": [
+          {
+            "file": "Anima_detailer_by_Volnovik_v2.safetensors",
+            "strength": 0.35
+          }
+        ]
+      },
+      {
+        "id": "bg02_alchemy_atelier",
+        "label": "마법·연금 공방 작업실",
+        "scene": "eye-level 2.5d visual novel interior background art of a charming cozy magic craft atelier room, wide open wooden floor across bottom center, glowing crystal jars and wooden bookshelves along back wall, warm evening sunlight, no people",
+        "loras": [
+          {
+            "file": "Anima_detailer_by_Volnovik_v2.safetensors",
+            "strength": 0.35
+          }
+        ]
+      },
+      {
+        "id": "bg03_cabin_bedroom",
+        "label": "다락방 아늑한 침실 (밤)",
+        "scene": "eye-level high-density visual novel interior art of a cozy timber loft bedroom at night, wide open floor across bottom center, plush warm bed with soft cream quilt set back, glowing amber bedside lantern, starry forest window, no people",
+        "loras": [
+          {
+            "file": "AnimeNight_(Background)_(Anima)_(AD).safetensors",
+            "strength": 0.34
+          },
+          {
+            "file": "Anima_detailer_by_Volnovik_v2.safetensors",
+            "strength": 0.35
+          }
+        ]
+      },
+      {
+        "id": "bg04_starlit_balcony",
+        "label": "별빛 숲 테라스 (밤)",
+        "scene": "eye-level high-density visual novel background art of a quiet wooden balcony terrace overlooking a magical moonlit forest at night, clear open floor in bottom center, warm hanging fairy lanterns and starry sky, no people",
+        "loras": [
+          {
+            "file": "AnimeNight_(Background)_(Anima)_(AD).safetensors",
+            "strength": 0.38
+          }
+        ]
+      },
+      {
+        "id": "bg05_sunset_village",
+        "label": "노을 지는 숲속 광장",
+        "scene": "eye-level high-density visual novel background art of a picturesque cobblestone fantasy town lane at golden sunset dusk, wide open walkway in bottom center, warm glowing cottage windows and flowers along sides, no people",
+        "loras": [
+          {
+            "file": "AnimeSunset_(Background)_(Anima)_(AD).safetensors",
+            "strength": 0.42
+          }
+        ]
+      },
+      {
+        "id": "bg06_private_hot_bath",
+        "label": "프라이빗 노천 온천 정원",
+        "scene": "eye-level high-density visual novel background art of a serene private wooden outdoor hot spring deck at night, clear foreground wooden walkway, gentle steam and warm stone lantern glow under moonlit pines, no people",
+        "loras": [
+          {
+            "file": "AnimeNight_(Background)_(Anima)_(AD).safetensors",
+            "strength": 0.35
+          }
+        ]
+      }
+    ],
+    "foregrounds": [
+      {
+        "id": "fg01_tavern_counter",
+        "label": "전경 · 원목 라운지 카운터",
+        "stance_bind": "lean_workbench",
+        "spot": "left:0;right:0;bottom:0;width:100%;height:25%",
+        "prompt": "isolated foreground object at bottom edge only, warm carved oak wood tavern bar counter top across bottom 24 percent of frame, ceramic mug and small glowing lantern on corner, upper 74 percent solid uniform neutral grey background, no people",
+        "loras": [
+          {
+            "file": "Anima_detailer_by_Volnovik_v2.safetensors",
+            "strength": 0.32
+          }
+        ]
+      },
+      {
+        "id": "fg02_plush_quilt",
+        "label": "전경 · 다락방 포근한 이불",
+        "stance_bind": "lie_bed",
+        "spot": "left:0;right:0;bottom:0;width:100%;height:24%",
+        "prompt": "isolated foreground object at bottom edge only, soft plush warm cream wool bed quilt blanket across bottom foreground, upper 75 percent solid uniform neutral grey background, no people",
+        "loras": [
+          {
+            "file": "Anima_detailer_by_Volnovik_v2.safetensors",
+            "strength": 0.3
+          }
+        ]
+      },
+      {
+        "id": "fg03_guild_table",
+        "label": "전경 · 길드 티테이블 상판",
+        "stance_bind": "sit_sofa",
+        "spot": "left:0;right:0;bottom:0;width:100%;height:24%",
+        "prompt": "isolated foreground object at bottom edge only, polished warm wood lounge coffee table surface across bottom 23 percent of frame, teacup and small notebook on corner, upper 75 percent solid uniform neutral grey background, no people",
+        "loras": [
+          {
+            "file": "Anima_detailer_by_Volnovik_v2.safetensors",
+            "strength": 0.3
+          }
+        ]
+      }
+    ],
+    "props": [
+      {
+        "id": "warm_tea_mug",
+        "label": "따뜻한 티 머그잔",
+        "prompt": "a cozy ceramic mug with gentle warm steam rising on a wooden coaster"
+      }
+    ]
+  },
+  "bust_tier": "glamour_large",
+  "gender": "female",
+  "species": "furry_fox",
+  "species_kind": "furry",
+  "furry_style": "kemono_furry",
+  "style_loras": [
+    {
+      "file": "kemono_mix_v6-il_anima_3268034_epoch_10.safetensors",
+      "strength": 0.65
+    },
+    {
+      "file": "better-furry-v2-anima.safetensors",
+      "strength": 0.4
+    }
+  ],
+  "height_tier": "average",
+  "hip_tier": "balanced",
+  "accessories": "thin gold stud earrings",
+  "body_guide": {
+    "choker": false,
+    "neck_ratio": {
+      "stand": 0.58,
+      "sit_sofa": 0.62,
+      "lie_bed": 0.62,
+      "look_back": 0.62
+    }
+  },
+  "custom_slots": [],
+  "adult_stances": [
+    {
+      "id": "adult_01_tease_cover",
+      "label": "🔥 도입 · 옷으로 가리며 올려다보기",
+      "stage": "foreplay",
+      "rhythm": 0.22,
+      "steps": 13,
+      "loras": [
+        {
+          "file": "nakg_anima-v1_1024_8gb_bf16.safetensors",
+          "strength": 0.68
+        },
+        {
+          "file": "AnimaB1-NP52i_V1_16_16_came.safetensors",
+          "strength": 0.45
+        }
+      ],
+      "prompt": "1girl, solo, holding clothes as if covering nude, covering breasts, sitting with knees together on dark rumpled bed sheets in warm cozy timber cabin loft bedroom at night, blushing cheeks, looking up at viewer with shy inviting eyes, nipples subtly peeking, uncensored"
+    },
+    {
+      "id": "adult_02_kiss_lap",
+      "label": "🔥 애무 · 무릎 위 허리 젖힌 랩 키스",
+      "stage": "foreplay",
+      "rhythm": 0.48,
+      "steps": 14,
+      "loras": [
+        {
+          "file": "arched_back_kiss_anima_anima_3263769.safetensors",
+          "strength": 0.58
+        },
+        {
+          "file": "AnimaB1-NP52i_V1_16_16_came.safetensors",
+          "strength": 0.48
+        }
+      ],
+      "prompt": "first-person pov, pov hands gently holding her slim toned waist, 1girl completely nude straddling viewer's lap on bed in dim warm romantic loft bedroom, leaning closely forward toward viewer with eyes half-closed and parted glossy lips ready to kiss viewer, large breasts pressed forward, flushed affectionate face, soft warm romantic lighting, uncensored",
+      "neg_extra": "2girls, yuri, lesbian, detailed male face, male eyes, handsome boy face"
+    },
+    {
+      "id": "adult_03_finger_lick",
+      "label": "🔥 애무 · 눈 맞추며 손가락 핥기 (POV)",
+      "stage": "foreplay",
+      "rhythm": 0.35,
+      "steps": 13,
+      "loras": [
+        {
+          "file": "yubiname_anima-v1_1024_8gb_bf16.safetensors",
+          "strength": 0.68
+        },
+        {
+          "file": "AnimaB1-NP52i_V1_16_16_came.safetensors",
+          "strength": 0.45
+        }
+      ],
+      "prompt": "1girl, index finger in another's mouth, hand grab, pov hand, solo focus, upper body close-up, topless, nude, large full round breasts, nipples, sucking and licking viewer's finger with wet pink tongue, looking directly into viewer's eyes with seductive half-lidded gaze, warm romantic bedside lighting, uncensored"
+    },
+    {
+      "id": "adult_04_shaft_lick",
+      "label": "🔥 구강 · 두 손 모아 기둥·끝 핥기 (POV)",
+      "stage": "oral",
+      "rhythm": 0.65,
+      "steps": 14,
+      "loras": [
+        {
+          "file": "Kneeling_FellatioV2.safetensors",
+          "strength": 0.62
+        },
+        {
+          "file": "AnimaB1-NP52i_V1_16_16_came.safetensors",
+          "strength": 0.45
+        }
+      ],
+      "prompt": "high angle pov looking down, 1boy muscular lower abdomen and thighs connected at bottom edge of frame, 1girl completely nude kneeling between man's legs holding erect penis shaft with both hands, large full breasts, nipples, pink tongue extended licking penis glans and shaft, looking straight up into viewer's eyes, saliva, dim warm loft bedroom, uncensored"
+    },
+    {
+      "id": "adult_05_blowjob_pov",
+      "label": "🔥 구강 · 하이앵글 무릎 꿇고 펠라치오 (POV)",
+      "stage": "oral",
+      "rhythm": 0.78,
+      "steps": 14,
+      "loras": [
+        {
+          "file": "pov_blowjob_an_e8.safetensors",
+          "strength": 0.64
+        },
+        {
+          "file": "AnimaB1-NP52i_V1_16_16_came.safetensors",
+          "strength": 0.45
+        }
+      ],
+      "prompt": "high angle pov looking down, 1boy pelvis and thighs at bottom frame, 1girl completely nude kneeling between man's legs by bed, large breasts, nipples, fellatio, blowjob, penis deep in mouth, hands resting on man's thighs, looking up at viewer with wet alluring eyes, saliva, hetero, uncensored"
+    },
+    {
+      "id": "adult_06_paizuri",
+      "label": "🔥 봉사 · 대물 바스트 교차 파이즈리",
+      "stage": "oral",
+      "rhythm": 0.78,
+      "steps": 14,
+      "loras": [
+        {
+          "file": "twisted_breastsV2.safetensors",
+          "strength": 0.66
+        },
+        {
+          "file": "AnimaB1-NP52i_V1_16_16_came.safetensors",
+          "strength": 0.48
+        }
+      ],
+      "prompt": "1girl, 1boy lower torso at bottom edge, pov, hetero, nude, twisted_breastsV2, paizuri, alternating paizuri, squeezing erect penis tightly between her large voluptuous breasts, nipples, hands pressing breasts together, saliva, looking up at viewer with seductive blush, dim warm bedroom, uncensored"
+    },
+    {
+      "id": "adult_07_missionary_wrist",
+      "label": "🔥 체위 · 손목 잡힌 대면 정상위 (POV)",
+      "stage": "sex",
+      "rhythm": 0.9,
+      "steps": 14,
+      "loras": [
+        {
+          "file": "pov_missionary_an_e7.safetensors",
+          "strength": 0.46
+        },
+        {
+          "file": "hold_wrist_anima_anima_3410307_epoch_10.safetensors",
+          "strength": 0.54
+        },
+        {
+          "file": "AnimaB1-NP52i_V1_16_16_came.safetensors",
+          "strength": 0.48
+        },
+        {
+          "file": "VIA_Realistic_Pussy_Anima.safetensors",
+          "strength": 0.45
+        }
+      ],
+      "prompt": "1girl, 1boy pov from above, missionary position, man's hands holding her wrists against dark pillow, lying on back on dark rumpled bed sheets, hetero vaginal sex, completely nude, large full breasts, nipples, toned 11-line abs, slim hips, realistic pussy, spread legs, blushing seductive eyes looking up at viewer, sweat, uncensored"
+    },
+    {
+      "id": "adult_08_cowgirl",
+      "label": "🔥 체위 · 정면 주도형 기승위 (복근·바스트)",
+      "stage": "sex",
+      "rhythm": 1.0,
+      "steps": 14,
+      "loras": [
+        {
+          "file": "cowgirl_a_anima_v1.safetensors",
+          "strength": 0.68
+        },
+        {
+          "file": "AnimaB1-NP52i_V1_16_16_came.safetensors",
+          "strength": 0.48
+        },
+        {
+          "file": "VIA_Realistic_Pussy_Anima.safetensors",
+          "strength": 0.45
+        }
+      ],
+      "prompt": "1girl, 1boy, pov, cowgirl position, girl on top, hetero vaginal sex on bed in warm cozy bedroom with neon rain window, completely nude, large voluptuous breasts, nipples, toned defined 11-line abs, slim proportionate hips, realistic pussy, straddling viewer, looking down at viewer with intense seductive gaze, sweat, uncensored"
+    },
+    {
+      "id": "adult_09_bear_prone",
+      "label": "🔥 포즈 · 숏컷 목선·등 아치 곰자세 (단독)",
+      "stage": "sex",
+      "rhythm": 0.92,
+      "steps": 14,
+      "loras": [
+        {
+          "file": "bear_position_anima_v1.safetensors",
+          "strength": 0.68
+        },
+        {
+          "file": "AnimaB1-NP52i_V1_16_16_came.safetensors",
+          "strength": 0.45
+        },
+        {
+          "file": "VIA_Realistic_Pussy_Anima.safetensors",
+          "strength": 0.45
+        }
+      ],
+      "prompt": "1girl, solo, completely nude, on bed, all fours, standing, bear position, arched back, exposed slender nape and short black pixie hair, looking back at viewer with flushed seductive face, slim shapely hips raised high, large breasts, nipples, realistic pussy, warm dim loft bedroom lighting, uncensored"
+    },
+    {
+      "id": "adult_10_spoon",
+      "label": "🔥 체위 · 옆으로 누운 밀착 스푼 체위",
+      "stage": "sex",
+      "rhythm": 0.82,
+      "steps": 14,
+      "loras": [
+        {
+          "file": "spoon_a_anima_v1.safetensors",
+          "strength": 0.66
+        },
+        {
+          "file": "AnimaB1-NP52i_V1_16_16_came.safetensors",
+          "strength": 0.48
+        },
+        {
+          "file": "VIA_Realistic_Pussy_Anima.safetensors",
+          "strength": 0.45
+        }
+      ],
+      "prompt": "side view on warm bed sheets, cropped anonymous male torso and hands from behind only, male head completely out of frame, gentle loving embrace holding 1girl's waist tenderly, spooning sex from behind, lying naturally on side with both legs resting slightly bent together on bed, hetero vaginal penetration, 1girl completely nude, large breasts, nipples, toned 11-line abs, slim hips, realistic pussy, flushed affectionate face glancing back, sweat, soft warm romantic bedroom lighting, uncensored",
+      "neg_extra": "male head, male hair, visible male face, second face, two faces, 2faces, handsome man face, male eyes, awkward leg angle, twisted thigh, extra leg"
+    },
+    {
+      "id": "adult_11_afterglow",
+      "label": "🔥 여운 · 사후 땀·홍조 나른한 침대",
+      "stage": "afterglow",
+      "rhythm": 0.18,
+      "steps": 13,
+      "loras": [
+        {
+          "file": "midis_DefeatFuhimiko_V1[Anima].safetensors",
+          "strength": 0.58
+        },
+        {
+          "file": "AnimaB1-NP52i_V1_16_16_came.safetensors",
+          "strength": 0.45
+        }
+      ],
+      "prompt": "1girl, solo, after sex, aftermath, completely nude, lying on rumpled dark bed sheets, light sweat sheen on fair skin, large full breasts, nipples, toned midriff, sleepy affectionate half-lidded eyes looking at viewer, warm soft blush, cozy warm cozy night lamp, uncensored"
+    },
+    {
+      "id": "adult_12_pov_doggy",
+      "label": "🔥 POV 체위 · 1인칭 뒤치기 (돌아보기)",
+      "stage": "sex",
+      "rhythm": 0.9,
+      "steps": 14,
+      "loras": [
+        {
+          "file": "pov_doggy_an_e7.safetensors",
+          "strength": 0.72
+        },
+        {
+          "file": "AnimaB1-NP52i_V1_16_16_came.safetensors",
+          "strength": 0.45
+        },
+        {
+          "file": "VIA_Realistic_Pussy_Anima.safetensors",
+          "strength": 0.42
+        }
+      ],
+      "prompt": "first-person pov, pov hands holding her slim hips, 1girl completely nude on bed on all fours, doggystyle from behind, looking back over shoulder at viewer with flushed affectionate expression, arched back, round buttocks, hetero vaginal penetration, warm soft bedroom lighting, uncensored"
+    },
+    {
+      "id": "adult_13_pov_matingpress",
+      "label": "🔥 POV 체위 · 1인칭 밀착 프레스",
+      "stage": "sex",
+      "rhythm": 0.92,
+      "steps": 14,
+      "loras": [
+        {
+          "file": "pov_matingpress_an_e7.safetensors",
+          "strength": 0.72
+        },
+        {
+          "file": "AnimaB1-NP52i_V1_16_16_came.safetensors",
+          "strength": 0.45
+        },
+        {
+          "file": "VIA_Realistic_Pussy_Anima.safetensors",
+          "strength": 0.42
+        }
+      ],
+      "prompt": "first-person pov, pov hands holding her thighs, 1girl completely nude lying on back on bed with legs folded up, mating press, hetero vaginal penetration, large breasts bouncing, flushed affectionate face looking up at viewer, warm soft romantic bedroom lighting, uncensored"
+    },
+    {
+      "id": "adult_14_pov_pronebone",
+      "label": "🔥 POV 체위 · 1인칭 엎드려 밀착",
+      "stage": "sex",
+      "rhythm": 0.88,
+      "steps": 14,
+      "loras": [
+        {
+          "file": "pov_pronebone_an_e8.safetensors",
+          "strength": 0.72
+        },
+        {
+          "file": "AnimaB1-NP52i_V1_16_16_came.safetensors",
+          "strength": 0.45
+        },
+        {
+          "file": "VIA_Realistic_Pussy_Anima.safetensors",
+          "strength": 0.42
+        }
+      ],
+      "prompt": "first-person pov, 1girl completely nude lying flat on stomach on bed, prone bone from behind, looking back over shoulder at viewer with flushed dreamy eyes, arched waist, round hips, hetero vaginal penetration, warm dim bedroom lighting, uncensored"
+    },
+    {
+      "id": "adult_16_arch_fingering",
+      "label": "🔥 POV 애무 · 허리 아치 핑거링",
+      "stage": "foreplay",
+      "rhythm": 0.65,
+      "steps": 14,
+      "loras": [
+        {
+          "file": "Back-Arching_Fingering.safetensors",
+          "strength": 0.82
+        }
+      ],
+      "prompt": "first-person pov, pov hand gently fingering 1girl, 1girl completely nude lying on bed arching her back in pleasure, large breasts, nipples, toned 11-line abs, realistic pussy, flushed affectionate face looking at viewer, warm soft romantic bedroom lighting, uncensored",
+      "neg_extra": "bad hands, deformed fingers, extra fingers, fused fingers, twisted hand"
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+ "char": "baekho_tiger",
+ "slot": "master__fullbody",
+ "seed": 6401,
+ "gen_mode": "clean_t2i",
+ "candidate": false,
+ "recipe": "9a2f028d",
+ "created": "2026-12-13 13:13:42",
+ "sec": 323.8,
+ "summary": {
+  "loras": [
+   {
+    "file": "anima\\style\\better-furry-v2-anima.safetensors",
+    "strength": 0.5
+   }
+  ],
+  "sampler": {
+   "seed": 6401,
+   "steps": 22,
+   "cfg": 4.2,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  },
+  "latent": {
+   "width": 832,
+   "height": 1216
+  },
+  "unet": "anima\\indigo_Furrymix_Anima_v1.5_Beta_fin.safetensors",
+  "inputs": [],
+  "positive": "masterpiece, best quality, newest, highres, sensitive, 1boy, solo, adult male, 27 years old, furry, anthro, dense detailed plush fur, fluffy chest fur tuft, strong animal paws, pawpads, sculpted animal muzzle, furry, furry male, anthro, tiger furry, tiger anthro man, covered in sleek plush snow-white fur with bold dark tiger stripes and white chest fur, rounded tiger ears, long powerful striped snow-white tiger tail, strong sleek paws, handsome charismatic anthropomorphic furry male face, noble sculpted masculine animal muzzle, sharp piercing expressive eyes, confident alpha demeanor, sleek cheek fur ruff, warm gentle affectionate smile, soft luminous eyes, subtle rosy blush on cheeks, textured stylish male snow-white wolf-cut medium-short hair with tousled layers and longer nape framing the neck, sharp masculine vibe, powerful muscular alpha male physique, broad thick pectoral chest and wide shoulders, chiseled 8-pack abs, strong muscular arms and veined forearms, sharp V-taper waist, chiseled defined 6-pack abs, athletic masculine V-taper torso, sturdy masculine pelvis, powerful thick muscular thighs and strong calves, very tall commanding model male stature, long powerful legs, broad high shoulders, sharp expressive detailed eyes, wearing a stylish fitted dark leather guild vest over an open-collar cream linen tunic shirt showing broad chest contour, tailored dark adventurer trousers, leather boots, black leather collar strap with silver metal ring at throat, soft sleek snow-white fur matching face, full body, standing naturally facing viewer with weight on one leg and one hand resting on his hip, other arm relaxed at side, both arms and clean five-fingered hands clearly visible, head to toe in frame, looking directly at viewer, isolated on solid flat uniform neutral light grey studio background, no furniture, soft flattering studio lighting",
+  "negative": "nude, 1girl, female, woman, breasts, female breasts, cleavage, feminine curvy hips, miniskirt, dress, bikini, bra, panties, makeup, lipstick, waist-length hair, twin tails, pigtails, hime cut, skinny legs, wide feminine hourglass hips, short legs, short stature, petite, human face, human skin, human ears, feral, quadruped, creepy, uncanny, bad anatomy, bad hands, extra fingers, missing fingers, extra limbs, cropped, out of frame, text, watermark, signature, realistic, photo, 3d, worst quality, low quality, child, children, kid, loli, shota, underage, minor, teen, teenager, school uniform, multiple boys, fat, chubby, large head, sitting, seated, kneeling, squatting, white block, white cube, white box, bench, chair, stool, pedestal, sofa, furniture, child, children, kid, loli, shota, underage, minor, teen, teenager, young girl, young boy, childlike face, childlike body, school uniform, petite childlike proportions"
+ },
+ "graph_count": 1,
+ "sources": {
+  "visual_json_sha1": "48add3d304ef",
+  "builder_sha1": "fdae8e31ae33"
+ },
+ "graph": {
+  "1": {
+   "class_type": "UNETLoader",
+   "inputs": {
+    "unet_name": "anima\\indigo_Furrymix_Anima_v1.5_Beta_fin.safetensors",
+    "weight_dtype": "default"
+   }
+  },
+  "2": {
+   "class_type": "LoraLoaderModelOnly",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "lora_name": "anima\\style\\better-furry-v2-anima.safetensors",
+    "strength_model": 0.5
+   }
+  },
+  "3": {
+   "class_type": "CLIPLoader",
+   "inputs": {
+    "clip_name": "qwen_3_06b_base.safetensors",
+    "type": "stable_diffusion",
+    "device": "default"
+   }
+  },
+  "4": {
+   "class_type": "VAELoader",
+   "inputs": {
+    "vae_name": "qwen_image_vae.safetensors"
+   }
+  },
+  "5": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "clip": [
+     "3",
+     0
+    ],
+    "text": "masterpiece, best quality, newest, highres, sensitive, 1boy, solo, adult male, 27 years old, furry, anthro, dense detailed plush fur, fluffy chest fur tuft, strong animal paws, pawpads, sculpted animal muzzle, furry, furry male, anthro, tiger furry, tiger anthro man, covered in sleek plush snow-white fur with bold dark tiger stripes and white chest fur, rounded tiger ears, long powerful striped snow-white tiger tail, strong sleek paws, handsome charismatic anthropomorphic furry male face, noble sculpted masculine animal muzzle, sharp piercing expressive eyes, confident alpha demeanor, sleek cheek fur ruff, warm gentle affectionate smile, soft luminous eyes, subtle rosy blush on cheeks, textured stylish male snow-white wolf-cut medium-short hair with tousled layers and longer nape framing the neck, sharp masculine vibe, powerful muscular alpha male physique, broad thick pectoral chest and wide shoulders, chiseled 8-pack abs, strong muscular arms and veined forearms, sharp V-taper waist, chiseled defined 6-pack abs, athletic masculine V-taper torso, sturdy masculine pelvis, powerful thick muscular thighs and strong calves, very tall commanding model male stature, long powerful legs, broad high shoulders, sharp expressive detailed eyes, wearing a stylish fitted dark leather guild vest over an open-collar cream linen tunic shirt showing broad chest contour, tailored dark adventurer trousers, leather boots, black leather collar strap with silver metal ring at throat, soft sleek snow-white fur matching face, full body, standing naturally facing viewer with weight on one leg and one hand resting on his hip, other arm relaxed at side, both arms and clean five-fingered hands clearly visible, head to toe in frame, looking directly at viewer, isolated on solid flat uniform neutral light grey studio background, no furniture, soft flattering studio lighting"
+   }
+  },
+  "6": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "clip": [
+     "3",
+     0
+    ],
+    "text": "nude, 1girl, female, woman, breasts, female breasts, cleavage, feminine curvy hips, miniskirt, dress, bikini, bra, panties, makeup, lipstick, waist-length hair, twin tails, pigtails, hime cut, skinny legs, wide feminine hourglass hips, short legs, short stature, petite, human face, human skin, human ears, feral, quadruped, creepy, uncanny, bad anatomy, bad hands, extra fingers, missing fingers, extra limbs, cropped, out of frame, text, watermark, signature, realistic, photo, 3d, worst quality, low quality, child, children, kid, loli, shota, underage, minor, teen, teenager, school uniform, multiple boys, fat, chubby, large head, sitting, seated, kneeling, squatting, white block, white cube, white box, bench, chair, stool, pedestal, sofa, furniture, child, children, kid, loli, shota, underage, minor, teen, teenager, young girl, young boy, childlike face, childlike body, school uniform, petite childlike proportions"
+   }
+  },
+  "7": {
+   "class_type": "EmptySD3LatentImage",
+   "inputs": {
+    "width": 832,
+    "height": 1216,
+    "batch_size": 1
+   }
+  },
+  "8": {
+   "class_type": "KSampler",
+   "inputs": {
+    "model": [
+     "2",
+     0
+    ],
+    "positive": [
+     "5",
+     0
+    ],
+    "negative": [
+     "6",
+     0
+    ],
+    "latent_image": [
+     "7",
+     0
+    ],
+    "seed": 6401,
+    "steps": 22,
+    "cfg": 4.2,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "denoise": 1.0
+   }
+  },
+  "9": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "8",
+     0
+    ],
+    "vae": [
+     "4",
+     0
+    ]
+   }
+  },
+  "10": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "9",
+     0
+    ],
+    "filename_prefix": "livechat/baekho_tiger/matrix/stand__signature"
+   }
+  }
+ },
+ "replay": "meta.graph 를 ComfyUI /prompt 에 그대로 보내면 같은 설정으로 재생성. inpaint 계열은 같은 기준 본판(sources 의 sha1 참고)이 있어야 같은 결과.",
+ "adopted_from": "s6401__clean_t2i_d1.0_cfg4.2_st22__9a2f028d__20261213-131342.png",
+ "adopted_at": "2026-12-13 13:14:12"
+}
