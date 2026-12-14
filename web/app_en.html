@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>HoloPet</title>
+<style>
+  :root { --bg:#0f172a; --panel:#111c33; --line:#24324f; --text:#e5e7eb; --muted:#94a3b8; --accent:#38bdf8; --warn:#fbbf24; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; height:100vh; display:flex; flex-direction:column; }
+  header { display:flex; align-items:center; gap:10px; padding:8px 12px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0 6px 0 0; }
+  .ai { font-size:12px; color:#0f172a; background:var(--warn); border-radius:999px; padding:2px 9px; font-weight:600; }
+  .test { font-size:12px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:1px 8px; }
+  .tabs { display:flex; gap:6px; margin-left:auto; }
+  .tabs button, .btn { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:6px 10px; cursor:pointer; font:inherit; }
+  .tabs button.on { border-color:var(--accent); color:var(--accent); }
+  main { flex:1; display:flex; min-height:0; }
+  #stage { flex:1.1; position:relative; min-width:0; }
+  #stage canvas { width:100%; height:100%; display:block; }
+  #stageMsg { position:absolute; inset:0; display:grid; place-items:center; color:var(--muted); pointer-events:none; }
+  #side { flex:1; display:flex; flex-direction:column; border-left:1px solid var(--line); min-width:300px; max-width:560px; }
+  #log { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:8px; }
+  .msg { max-width:88%; padding:8px 11px; border-radius:12px; white-space:pre-wrap; word-wrap:break-word; }
+  .me { align-self:flex-end; background:#1d4ed8; }
+  .pet { align-self:flex-start; background:var(--panel); border:1px solid var(--line); }
+  .pet em { color:var(--muted); }
+  .sys { align-self:center; font-size:13px; color:var(--muted); text-align:center; }
+  .crisis { align-self:stretch; background:#3b1d1d; border:1px solid #f87171; }
+  form { display:flex; gap:8px; padding:10px; border-top:1px solid var(--line); }
+  #text { flex:1; background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:9px 11px; font:inherit; }
+  #send { background:var(--accent); color:#0f172a; border:none; font-weight:600; }
+  footer { display:flex; gap:12px; align-items:center; padding:6px 12px; font-size:12.5px; color:var(--muted); border-top:1px solid var(--line); flex-wrap:wrap; }
+  footer a, footer button { color:var(--muted); background:none; border:none; cursor:pointer; font:inherit; text-decoration:underline; padding:0; }
+  .modal { position:fixed; inset:0; background:rgba(2,6,23,.85); display:none; place-items:center; z-index:10; }
+  .modal.show { display:grid; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px; max-width:420px; width:92%; }
+  .card h2 { margin:0 0 10px; font-size:18px; }
+  .row { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+  #memList { max-height:240px; overflow:auto; padding-left:18px; }
+  @media (max-width: 760px) { main { flex-direction:column; } #stage { flex:0 0 38vh; } #side { border-left:none; border-top:1px solid var(--line); max-width:none; min-width:0; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>HoloPet</h1>
+  <span class="ai" id="aiBadge">AI character</span>
+  <span class="test" id="testBadge" hidden>test mode</span>
+  <div class="tabs" id="tabs"></div>
+</header>
+<main>
+  <div id="stage"><canvas id="c3d"></canvas><div id="stageMsg">Loading…</div></div>
+  <div id="side">
+    <div id="log" aria-live="polite"></div>
+    <form id="f"><input id="text" maxlength="500" autocomplete="off" placeholder="Say hi…" aria-label="Message"><button class="btn" id="send">Send</button></form>
+  </div>
+</main>
+<footer>
+  <span id="left"></span>
+  <label><input type="checkbox" id="voice"> Voice</label>
+  <button type="button" id="memBtn">Memory &amp; data</button>
+  <button type="button" id="nickBtn">Nickname</button>
+  <a href="/privacy" target="_blank" rel="noopener">Privacy</a>
+</footer>
+
+<div class="modal" id="ageModal"><div class="card">
+  <h2>Before you start</h2>
+  <p>HoloPet is a chat with AI characters. They are not real people.</p>
+  <p id="ageQ">Are you 13 or older?</p>
+  <div class="row"><button class="btn" id="ageYes">Yes, I am</button><button class="btn" id="ageNo">No</button></div>
+</div></div>
+
+<div class="modal" id="memModal"><div class="card">
+  <h2>What your pets remember</h2>
+  <ul id="memList"></ul>
+  <p style="color:var(--muted);font-size:13px">Tip: type "remember: I love pancakes" to add something yourself.</p>
+  <div class="row"><button class="btn" id="memDel" style="border-color:#f87171;color:#fca5a5">Delete all my chats and memories</button><button class="btn" id="memClose">Close</button></div>
+</div></div>
+
+<script src="/vendor/three.min.js"></script>
+<script src="/vendor/GLTFLoader.js"></script>
+<script src="/js/pet3d_rig.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let ME = null, cur = null, busy = false;
+let emotion = "idle", speaking = false;
+let bodyState = { tail_wag_speed: 0.2, ear_perk: 0.5, breathing_rate_bpm: 14 };
+let petAction = { kind: "", start: 0, until: 0 };
+let mouseX = 0, mouseY = 0;
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { credentials: "same-origin", headers: { "Content-Type": "application/json" }, ...opts });
+  let d = null;
+  try { d = await r.json(); } catch (e) { d = {}; }
+  if (!r.ok) { const err = new Error(d.detail || ("Error " + r.status)); err.status = r.status; throw err; }
+  return d;
+}
+
+// ---------- chat log ----------
+function esc(s) { return s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function addMsg(kind, text) {
+  const d = document.createElement("div");
+  d.className = "msg " + kind;
+  if (kind === "pet") d.innerHTML = esc(text).replace(/\*([^*]{1,120})\*/g, "<em>*$1*</em>");
+  else d.textContent = text;
+  $("log").appendChild(d);
+  $("log").scrollTop = $("log").scrollHeight;
+  return d;
+}
+function setLeft(n) { $("left").textContent = `${n} of ${ME.daily_cap} chats left today`; }
+
+function triggerAction(text) {
+  const acts = (text.match(/\*([^*]{2,80})\*/g) || []).join(" ").toLowerCase();
+  if (!acts) return;
+  const rules = [["spin", /spins|twirls|turns around/], ["bow", /bows|nods politely/], ["hop", /hops|bounces|jumps|cheers/],
+    ["lean_in", /leans (in|closer)|steps closer/], ["turn_away", /looks away|turns away|hides/], ["look_up", /looks up|gazes|stares/],
+    ["shake", /shakes (his|her|their)? ?head/], ["nod", /nods/], ["tilt", /tilts/], ["wiggle", /tail|ears|wiggle|stretch/]];
+  for (const [kind, re] of rules) if (re.test(acts)) { const now = performance.now(); petAction = { kind, start: now, until: now + 3500 }; break; }
+}
+
+function speak(text) {
+  if (!$("voice").checked || !window.speechSynthesis) return;
+  const clean = text.replace(/\*[^*]*\*/g, " ").trim();
+  if (!clean) return;
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang = "en-US"; u.pitch = 1.15;
+  u.onstart = () => { speaking = true; }; u.onend = u.onerror = () => { speaking = false; };
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+
+async function send(ev) {
+  ev.preventDefault();
+  const text = $("text").value.trim();
+  if (!text || busy || !cur) return;
+  busy = true; $("send").disabled = true;
+  addMsg("me", text); $("text").value = "";
+  const wait = addMsg("pet", "…");
+  try {
+    const d = await api("/api/chat", { method: "POST", body: JSON.stringify({ char: cur.key, text }) });
+    wait.remove();
+    if (d.notice) addMsg("sys", d.notice);
+    if (d.crisis) addMsg("msg crisis", d.reply); else addMsg("pet", d.reply);
+    emotion = d.emotion || "idle";
+    if (d.body && d.body.body_triggers) bodyState = { ...bodyState, ...d.body.body_triggers };
+    triggerAction(d.reply); speak(d.reply);
+    setLeft(d.remaining);
+  } catch (e) {
+    wait.remove();
+    addMsg("sys", e.message);
+  } finally { busy = false; $("send").disabled = false; $("text").focus(); }
+}
+
+// ---------- 3D (WebGL, bones driven by HoloRig) ----------
+let renderer = null, scene, camera, petRoot = null, rigInfo = null, boneMap = {}, flip = false, t0 = performance.now();
+const st = { spX: 0, spY: 0, spZ: 0, hdX: 0, hdY: 0, hdZ: 0, bob: 0 };
+
+function init3d() {
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: $("c3d"), antialias: true, alpha: true });
+  } catch (e) { $("stageMsg").textContent = "3D is not available in this browser, but chat still works."; return false; }
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(32, 1, 0.05, 50);
+  camera.position.set(0, 1.0, 3.6);
+  camera.lookAt(0, 0.92, 0);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+  const dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(0.6, 1.4, 2.2); scene.add(dl);
+  const fit = () => {
+    const r = $("stage").getBoundingClientRect();
+    renderer.setSize(Math.max(100, r.width), Math.max(100, r.height), false);
+    camera.aspect = Math.max(100, r.width) / Math.max(100, r.height); camera.updateProjectionMatrix();
+  };
+  window.addEventListener("resize", fit); fit();
+  requestAnimationFrame(frame);
+  return true;
+}
+
+function loadModel(ch) {
+  if (!renderer) return;
+  $("stageMsg").textContent = "Loading " + ch.name + "…";
+  if (petRoot) { scene.remove(petRoot); petRoot = null; rigInfo = null; }
+  new THREE.GLTFLoader().load(ch.model, gltf => {
+    if (cur !== ch) return;
+    const src = HoloRig.fromGltf(gltf);
+    if (!src) { $("stageMsg").textContent = "This model has no skeleton."; return; }
+    rigInfo = HoloRig.prepare(src);
+    flip = src.facing === "-z";
+    boneMap = {};
+    gltf.scene.traverse(o => {
+      if (o.isBone) boneMap[o.name] = o;
+      if (o.isMesh) { o.material = new THREE.MeshLambertMaterial({ vertexColors: true }); o.frustumCulled = false; }
+    });
+    petRoot = new THREE.Group();
+    petRoot.add(gltf.scene);
+    gltf.scene.rotation.y = flip ? Math.PI : 0;
+    scene.add(petRoot);
+    $("stageMsg").textContent = "";
+  }, undefined, () => { $("stageMsg").textContent = "Could not load the 3D model."; });
+}
+
+function targets(t, now) {
+  let spX = Math.sin(t * 2.0) * 0.04, spY = mouseX * 0.22, spZ = Math.sin(t * 1.2) * 0.04;
+  let hdX = mouseY * 0.14 + Math.sin(t * 2.2) * 0.04, hdY = mouseX * 0.42, hdZ = Math.sin(t * 1.5) * 0.06, bob = 0;
+  if (emotion === "smile") { bob += Math.abs(Math.sin(t * 5.2)) * 0.03; spX += 0.08; hdZ += Math.sin(t * 3.8) * 0.15; }
+  else if (emotion === "tease") { spZ += Math.sin(t * 3.0) * 0.1; hdZ -= Math.sin(t * 3.0) * 0.15; hdY += Math.sin(t * 3.0) * 0.2; }
+  else if (emotion === "pout") { spY -= 0.28; hdY -= 0.45; hdZ += 0.14; }
+  else if (emotion === "surprise") { bob += 0.04; spX -= 0.12; }
+  if (petAction.kind && now < petAction.until) {
+    const dt = (now - petAction.start) * 0.001, k = petAction.kind;
+    if (k === "look_up") { hdX -= 0.26; spX += 0.06; }
+    else if (k === "tilt") { hdZ += 0.28; hdY += 0.12; }
+    else if (k === "nod") hdX += Math.sin(dt * 10) * 0.26;
+    else if (k === "shake") hdY += Math.sin(dt * 11) * 0.36;
+    else if (k === "bow") { spX += 0.34; hdX += 0.18; }
+    else if (k === "hop") { bob += Math.abs(Math.sin(dt * 7.5)) * 0.1; hdZ += Math.sin(dt * 7.5) * 0.12; }
+    else if (k === "wiggle") { spY += Math.sin(dt * 9) * 0.2; spZ += Math.sin(dt * 9) * 0.08; }
+    else if (k === "lean_in") { spX += 0.2; hdX -= 0.14; }
+    else if (k === "turn_away") { spY -= 0.45; hdY -= 0.55; }
+    else if (k === "spin") spY += dt * 3.8;
+  }
+  if (speaking) { hdX += Math.sin(t * 11.5) * 0.08; bob += Math.abs(Math.sin(t * 9.5)) * 0.012; }
+  return { spX, spY, spZ, hdX, hdY, hdZ, bob };
+}
+
+function frame() {
+  requestAnimationFrame(frame);
+  if (!renderer) return;
+  const now = performance.now(), t = (now - t0) * 0.001;
+  if (rigInfo && petRoot) {
+    const g = targets(t, now), k = 0.14;
+    for (const n in st) st[n] += (g[n] - st[n]) * k;
+    const act = (petAction.kind && now < petAction.until) ? { kind: petAction.kind, dt: (now - petAction.start) * 0.001 } : null;
+    const pose = HoloRig.poseFor(rigInfo, { t, spine: [st.spX, st.spY, st.spZ], head: [st.hdX, st.hdY, st.hdZ], body: bodyState, speaking, action: act });
+    for (const name in boneMap) {
+      const b = boneMap[name], p = pose[name];
+      if (!p) { b.rotation.set(0, 0, 0); b.scale.set(1, 1, 1); continue; }
+      // HoloRig 각도는 캐릭터가 +z를 보는 기준. 모델이 -z를 보면 y축 180도 돌린 만큼 x·z 각도 부호를 바꾼다.
+      b.rotation.set(flip ? -p.e[0] : p.e[0], p.e[1], flip ? -p.e[2] : p.e[2], "YXZ");
+      if (p.s) b.scale.set(p.s[0], p.s[1], p.s[2]); else b.scale.set(1, 1, 1);
+    }
+    petRoot.position.y = st.bob;
+  }
+  renderer.render(scene, camera);
+}
+
+// ---------- characters ----------
+async function pick(ch) {
+  cur = ch;
+  [...$("tabs").children].forEach(b => b.classList.toggle("on", b.dataset.key === ch.key));
+  $("log").innerHTML = "";
+  addMsg("sys", ME.ai_notice);
+  emotion = "idle";
+  loadModel(ch);
+  try {
+    const h = await api("/api/history?char=" + encodeURIComponent(ch.key));
+    if (h.turns.length) h.turns.forEach(t => addMsg(t.role === "user" ? "me" : "pet", t.text));
+    else { addMsg("pet", ch.first_mes.replace(/^\s*\[\w+\]\s*/, "")); emotion = "smile"; }
+  } catch (e) { addMsg("sys", e.message); }
+}
+
+async function start() {
+  try { ME = await api("/api/me"); }
+  catch (e) { document.body.innerHTML = `<p style="padding:24px">${esc(e.message)}</p>`; return; }
+  if (ME.llm === "test mode") $("testBadge").hidden = false;
+  $("ageQ").textContent = `Are you ${ME.min_age} or older?`;
+  if (!ME.age_ok) { $("ageModal").classList.add("show"); return; }
+  boot();
+}
+function boot() {
+  setLeft(ME.remaining);
+  ME.chars.forEach(ch => { const b = document.createElement("button"); b.textContent = ch.name; b.dataset.key = ch.key; b.onclick = () => pick(ch); $("tabs").appendChild(b); });
+  init3d();
+  if (ME.chars.length) pick(ME.chars[0]);
+}
+
+$("ageYes").onclick = async () => {
+  try { await api("/api/age", { method: "POST", body: JSON.stringify({ old_enough: true }) }); $("ageModal").classList.remove("show"); ME = await api("/api/me"); boot(); }
+  catch (e) { alert(e.message); }
+};
+$("ageNo").onclick = async () => {
+  try { await api("/api/age", { method: "POST", body: JSON.stringify({ old_enough: false }) }); } catch (e) { /* blocked */ }
+  document.body.innerHTML = `<p style="padding:24px">Sorry, HoloPet is only for people ${ME.min_age} or older.</p>`;
+};
+$("f").onsubmit = send;
+window.addEventListener("pointermove", e => { mouseX = (e.clientX / innerWidth - 0.5) * 2; mouseY = (e.clientY / innerHeight - 0.5) * 2; });
+
+$("memBtn").onclick = async () => {
+  const ul = $("memList"); ul.innerHTML = "";
+  try {
+    const d = await api("/api/memory");
+    const names = Object.fromEntries(ME.chars.map(c => [c.key, c.name]));
+    let n = 0;
+    for (const [k, facts] of Object.entries(d.facts)) for (const f of facts) { const li = document.createElement("li"); li.textContent = `${names[k] || k}: ${f}`; ul.appendChild(li); n++; }
+    if (!n) ul.innerHTML = "<li>Nothing yet.</li>";
+  } catch (e) { ul.innerHTML = `<li>${esc(e.message)}</li>`; }
+  $("memModal").classList.add("show");
+};
+$("memClose").onclick = () => $("memModal").classList.remove("show");
+$("memDel").onclick = async () => {
+  if (!confirm("Delete all your chats and memories on HoloPet? This can't be undone.")) return;
+  try { await api("/api/memory", { method: "DELETE" }); $("memModal").classList.remove("show"); if (cur) pick(cur); addMsg("sys", "Your chats and memories were deleted."); }
+  catch (e) { alert(e.message); }
+};
+$("nickBtn").onclick = async () => {
+  const v = prompt("What should your pets call you? (up to 24 letters)", ME.nickname || "");
+  if (v === null) return;
+  try { const d = await api("/api/profile", { method: "POST", body: JSON.stringify({ nickname: v.trim() }) }); ME.nickname = d.nickname; addMsg("sys", d.nickname ? `Your pets will call you ${d.nickname}.` : "Nickname cleared."); }
+  catch (e) { alert(e.message); }
+};
+start();
+</script>
+</body>
+</html>

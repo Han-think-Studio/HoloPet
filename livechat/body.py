@@ -39,6 +39,15 @@ ACTION_RULES = [
     (r"하아|한숨|나른|느긋|눈을 감", 0.0, -0.05, -3.0),
     (r"골골|가르랑|그르릉", +0.10, 0.0, -2.0),
     (r"폴짝|펄쩍|깡충|환호", +0.25, +0.20, +3.0),
+    # 영어 행동 지문 (웹 영어판)
+    (r"(?i)tail.{0,12}(wag|swish|sway|flick)|wags", +0.30, 0.0, 0.0),
+    (r"(?i)tail.{0,12}(tuck|droop|curl|lower)", -0.35, -0.10, 0.0),
+    (r"(?i)ears?.{0,10}(perk|prick|twitch|stand)", 0.0, +0.30, 0.0),
+    (r"(?i)ears?.{0,10}(droop|flatten|fold|lower)|sulk", -0.20, -0.40, 0.0),
+    (r"(?i)gasp|startle|flinch|heart (races|pounds)", +0.05, +0.15, +4.0),
+    (r"(?i)sigh|yawn|relax|closes? (her|his|their) eyes|stretches", 0.0, -0.05, -3.0),
+    (r"(?i)purr|rumble", +0.10, 0.0, -2.0),
+    (r"(?i)hops?|bounces?|jumps?|cheers?", +0.25, +0.20, +3.0),
 ]
 _ACT = re.compile(r"\*([^*]{1,80})\*")
 

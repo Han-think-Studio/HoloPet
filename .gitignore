@@ -28,3 +28,6 @@ images/chaehina/
 characters/chaehina*
 voices/chaehina*
 voices/packs/
+
+# 웹판 비밀 설정 (API 키)
+.env
