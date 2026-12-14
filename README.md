@@ -30,16 +30,28 @@
 
 ---
 
-## 3. 빠른 시작 (환경 체크 → 실행)
+## 3. 빠른 시작 (설치 → 점검 → 실행)
 
-1. **내 PC 환경 자동 진단**:
-   ```bash
-   python tools/check_env_setup.py
-   ```
-   RAM 용량·GPU(NVIDIA / Intel Arc / AMD / CPU)를 자동 확인해 가장 적합한 모델과 실행 구성을 안내합니다.
-2. **투명 홀로 펫 실행**:
-   - `홀로펫_일렉트론.bat luna_fox` (또는 `lycaon_wolf` / `chloe_cat` / `baekho_tiger`)
-   - 하단 버튼: `🎤` 음성 말하기 · `✨` 홀로그램 발광 · `🚶` 작업표시줄 자율 산책 · `🧊` 2D/3D 전환 · `🖥️` 전체 채팅창 · `✕` 서버 포함 완전 종료
+HoloPet 폴더에서 PowerShell을 열고 아래를 붙여넣으세요.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install_holopet.ps1
+```
+
+- 파이썬 가상환경(`.venv`)과 패키지, Electron, llama.cpp(Vulkan) 서버를 자동으로 붙이고 마지막에 동작 점검까지 합니다.
+- GGUF 모델이 하나도 없으면 `-StarterModel` 옵션으로 작은 시작용 모델을 받을 수 있어요. 이미 쓰는 GGUF는 `models\llm\` 에 넣으면 됩니다. 설정의 파일이 없으면 이 폴더의 첫 GGUF로 대신 켭니다.
+- 음성 서버(Qwen3-TTS)가 없으면 윈도우 기본 한국어 음성으로 대신 읽어요.
+
+점검만 다시 하려면:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\check_holopet.ps1          # 가짜 모델로 흐름 점검
+powershell -ExecutionPolicy Bypass -File .\check_holopet.ps1 -Real    # 실제 모델로 대화까지 점검
+```
+
+실행: `홀로펫_일렉트론.bat luna_fox` (또는 `lycaon_wolf` / `chloe_cat` / `baekho_tiger`)
+- 하단 버튼: `🎤` 음성 말하기 · `✨` 홀로그램 발광 · `🚶` 작업표시줄 자율 산책 · `🧊` 2D/3D 전환 · `🖥️` 전체 채팅창 · `✕` 서버 포함 완전 종료
+- 캐릭터별 세계관 지식은 `lorebooks/<id>.json` 에 있어요. 대화에 키워드가 나오면 해당 내용만 끼워 넣습니다.
 
 ---
 

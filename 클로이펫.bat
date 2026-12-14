@@ -1,5 +1,7 @@
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0"
-python -X utf8 tools\desktop_pet.py --lite --char chloe_cat
+set "PY=python"
+if exist ".venv\Scripts\python.exe" set "PY=.venv\Scripts\python.exe"
+"%PY%" -X utf8 tools\desktop_pet.py --lite --char chloe_cat
 pause

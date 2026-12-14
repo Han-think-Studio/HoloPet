@@ -51,7 +51,10 @@ async function ensureBackend() {
   if (charId) env.LIVECHAT_CHAR = charId;
   if (liteMode) env.LIVECHAT_CONFIG = "config_pet_lite.json";
   console.log(`==== Electron 투명 홀로 펫 백엔드 기동 중... (char=${charId || "default"}, lite=${liteMode}) ====`);
-  srvProc = spawn("python", ["-X", "utf8", "-m", "livechat.web", "--port", String(PORT), "--no-browser"], {
+  // 설치 스크립트가 만든 .venv 의 파이썬을 먼저 쓰고, 없으면 시스템 python
+  const venvPy = path.join(ROOT, ".venv", "Scripts", "python.exe");
+  const pyExe = fs.existsSync(venvPy) ? venvPy : "python";
+  srvProc = spawn(pyExe, ["-X", "utf8", "-m", "livechat.web", "--port", String(PORT), "--no-browser"], {
     cwd: ROOT,
     env,
     stdio: "inherit",

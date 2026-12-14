@@ -81,7 +81,18 @@ class Bot:
 
     def load_character(self, name: str):
         user = self.cfg.get("user_name", "나")
-        self.char = Character(find_character(ROOT / "characters", name), user)
+        try:
+            char_path = find_character(ROOT / "characters", name)
+        except FileNotFoundError:
+            # 설정의 캐릭터가 이 폴더에 없으면(개인 캐릭터가 빠진 새 클론 등) 있는 캐릭터로 대신 켬
+            cands = sorted(p for p in (ROOT / "characters").glob("*.json")
+                           if not p.stem.endswith("_visual") and not p.stem.startswith("_"))
+            if not cands:
+                raise
+            pref = [c for c in cands if c.stem == "luna_fox"]
+            char_path = (pref or cands)[0]
+            print(f"[안내] 캐릭터 '{name}' 없음 → '{char_path.stem}' 로 대신 켭니다")
+        self.char = Character(char_path, user)
         self.char.emotion_tags = self.cfg.get("speech", {}).get("emotion_tags", True)
         self.lore = Lorebook(ROOT / "lorebooks" / f"{self.char.lorebook}.json" if self.char.lorebook else None)
         m = self.cfg["memory"]

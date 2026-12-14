@@ -101,6 +101,12 @@ def _ensure_llama_server():
             if cands:
                 exe = cands[-1]
     model_path = _resolve_path(ls.get("model_path", ""))
+    if not model_path.is_file():
+        # 설정의 GGUF가 없으면 models/llm 안의 첫 GGUF로 대체 (새로 받은 폴더 대비)
+        ggufs = sorted((ROOT / "models" / "llm").glob("*.gguf")) if (ROOT / "models" / "llm").is_dir() else []
+        if ggufs:
+            print(f"      [안내] 설정의 모델 파일이 없어 {ggufs[0].name} 으로 대신 켭니다")
+            model_path = ggufs[0]
     if not exe.is_file() or not model_path.is_file():
         print(f"      [안내] llama-server 또는 GGUF 경로 없음: {exe} / {model_path}")
         return
@@ -152,6 +158,13 @@ TTS_ENGINES = [
     {"id": "cosyvoice", "label": "CosyVoice 2 (XPU)"},
     {"id": "gptsovits", "label": "GPT-SoVITS v4 48kHz (XPU)"},
 ]
+
+
+def _available_tts_engines() -> list:
+    """설치된 엔진만 보여줌. XPU 엔진은 보조 서버 스크립트가 있어야 선택지에 나옴."""
+    xpu_cfg = cfg["tts"].get("xpu", {})
+    xpu_ok = (ROOT / xpu_cfg.get("server_script", "tools/xpu_tts_server.py")).is_file()
+    return [e for e in TTS_ENGINES if e["id"] == "qwentts" or xpu_ok]
 
 
 def _emit(kind, **data):
@@ -453,7 +466,8 @@ def state():
             "api_key_set": bool(bot.cfg.get("api_key")),
             "pause_sec": float(bot.cfg.get("speech", {}).get("pause_sec", 0.52)),
             "model": bot.chat_cfg["model"], "tts": tts_on and web_tts is not None,
-            "tts_engine": tts_engine, "tts_engines": TTS_ENGINES,
+            "tts_engine": tts_engine, "tts_engines": _available_tts_engines(),
+            "tts_browser_fallback": bool(tts_on and web_tts is None and cfg["tts"].get("browser_fallback", True)),
             "first_mes": first, "user": bot.char.user_name, "sprites": sprite_set(bot.char.key),
             "has_3d": (ROOT / "images" / bot.char.key / "model.glb").is_file() or bool(motions_3d),
             "model_3d": f"/img/{bot.char.key}/model.glb",

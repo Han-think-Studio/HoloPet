@@ -1,0 +1,5 @@
+# 선택 기능 (필요할 때만 설치)
+# Claude API 백엔드
+anthropic>=0.40
+# 테스트
+pytest>=8.0

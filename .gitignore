@@ -2,12 +2,14 @@
 models/
 bin/
 vendor/
+!web/vendor/
 electron_pet/node_modules/
 dist/
 backup/
 memory/
 logs/
 __pycache__/
+.pytest_cache/
 *.pyc
 *.part
 .venv*/

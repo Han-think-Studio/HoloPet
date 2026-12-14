@@ -554,10 +554,11 @@ function tick(now) {
     analyser.getFloatTimeDomainData(buf);
     let s = 0; for (const v of buf) s += v * v; level = Math.sqrt(s / buf.length);
   }
+  if (browserSpeaking && activeSources === 0) level = 0.04 + 0.05 * Math.abs(Math.sin(now / 85));
   smooth = smooth * 0.58 + level * 0.42;
-  speaking = activeSources > 0 && smooth > 0.01;
+  speaking = (activeSources > 0 || browserSpeaking) && smooth > 0.01;
   if (speaking) lastSpeak = now;
-  const talkingNow = activeSources > 0;
+  const talkingNow = activeSources > 0 || browserSpeaking;
   updateVowels(dt, talkingNow);
 
   if (!talkingNow && emotion !== "idle" && now - lastSpeak > 4500 && now > emoUntil - 55000) { emotion = "idle"; syncStageButtons(); }
@@ -945,17 +946,43 @@ async function send() {
             $("petBubble").style.display = "block";
           }
         }
-        else if (ev.t === "done" && ev.stats) $("modelTag").title = JSON.stringify(ev.stats);
+        else if (ev.t === "done") { if (ev.stats) $("modelTag").title = JSON.stringify(ev.stats); speakWithBrowser(full); }
       }
     }
   } catch (e) { addMsg("sys", "연결 오류: " + e); }
   $("send").disabled = false; $("text").focus();
 }
 
+// ---------- 음성 서버가 없을 때: 윈도우 기본 음성(브라우저 speechSynthesis)으로 읽기 ----------
+let browserSpeaking = false;
+function cleanForSpeech(t) {
+  return (t || "")
+    .replace(/\*\*[^*]+\*\*|\*[^*]+\*|\([^)]*\)/g, " ")
+    .replace(/\[[^\]]{1,12}\]/g, " ")
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
+    .replace(/[#>`_~]/g, "").replace(/\s+/g, " ").trim();
+}
+function speakWithBrowser(text) {
+  if (!S || !S.tts_browser_fallback || !("speechSynthesis" in window)) return;
+  const say = cleanForSpeech(text);
+  if (!say) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(say);
+  u.lang = "ko-KR";
+  const ko = window.speechSynthesis.getVoices().find(v => (v.lang || "").toLowerCase().startsWith("ko"));
+  if (ko) u.voice = ko;
+  u.onstart = () => { browserSpeaking = true; };
+  u.onend = u.onerror = () => { browserSpeaking = false; };
+  window.speechSynthesis.speak(u);
+}
+
 async function loadState(st) {
   S = st || await (await fetch("/api/state")).json();
   $("charSel").innerHTML = S.chars.map(c => `<option value="${c}" ${c === S.char ? "selected" : ""}>${c}</option>`).join("");
   $("backendSel").value = S.backend;
+  if ($("ttsEngineSel") && Array.isArray(S.tts_engines) && S.tts_engines.length) {
+    $("ttsEngineSel").innerHTML = S.tts_engines.map(e => `<option value="${e.id}">${e.label}</option>`).join("");
+  }
   if ($("ttsEngineSel") && S.tts_engine) $("ttsEngineSel").value = S.tts_engine;
   $("ttsBtn").textContent = S.tts ? "🔊 음성" : "🔇 음성";
   $("modelTag").textContent = S.model;
