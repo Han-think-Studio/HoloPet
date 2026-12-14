@@ -440,10 +440,18 @@ def guess_stage(user_text: str, reply_text: str) -> dict:
         if re.search(pat, combined):
             out.update(cue)
     if "bg" in out:
-        mapped = _resolve_char_bg(out["bg"], bot.char.key)
+        mapped = _resolve_char_bg(out["bg"], _ik())
         if mapped:
             out["bg"] = mapped
     return out
+
+
+def _ik() -> str:
+    """지금 캐릭터의 그림 폴더 키. 자기 폴더가 없으면 카드의 images_from을 쓴다."""
+    k = bot.char.key
+    if (ROOT / "images" / k).is_dir() or not getattr(bot.char, "images_from", ""):
+        return k
+    return bot.char.images_from
 
 
 # ---------- API ----------
@@ -457,10 +465,10 @@ def state():
     chars = sorted(p.stem for p in (ROOT / "characters").glob("*.json")
                    if not p.stem.endswith("_visual") and "custom" not in p.stem and not p.stem.startswith("_"))
     first = bot.char.fill(bot.char.first_mes) if bot.char.first_mes else ""
-    _m3d_dir = ROOT / "images" / bot.char.key / "motions"
-    _m2d_dir = ROOT / "images" / bot.char.key / "motions_2d"
-    motions_3d = {p.stem: f"/img/{bot.char.key}/motions/{p.name}" for p in sorted(_m3d_dir.glob("*.glb"))} if _m3d_dir.is_dir() else {}
-    motions_2d = {p.stem: f"/img/{bot.char.key}/motions_2d/{p.name}" for p in sorted(_m2d_dir.glob("*.webm"))} if _m2d_dir.is_dir() else {}
+    _m3d_dir = ROOT / "images" / _ik() / "motions"
+    _m2d_dir = ROOT / "images" / _ik() / "motions_2d"
+    motions_3d = {p.stem: f"/img/{_ik()}/motions/{p.name}" for p in sorted(_m3d_dir.glob("*.glb"))} if _m3d_dir.is_dir() else {}
+    motions_2d = {p.stem: f"/img/{_ik()}/motions_2d/{p.name}" for p in sorted(_m2d_dir.glob("*.webm"))} if _m2d_dir.is_dir() else {}
     return {"char": bot.char.key, "name": bot.char.name, "chars": chars, "backend": bot.backend,
             "endpoint": bot.cfg.get("endpoint", "http://127.0.0.1:1234/v1"),
             "api_key_set": bool(bot.cfg.get("api_key")),
@@ -468,10 +476,10 @@ def state():
             "model": bot.chat_cfg["model"], "tts": tts_on and web_tts is not None,
             "tts_engine": tts_engine, "tts_engines": _available_tts_engines(),
             "tts_browser_fallback": bool(tts_on and web_tts is None and cfg["tts"].get("browser_fallback", True)),
-            "first_mes": first, "user": bot.char.user_name, "sprites": sprite_set(bot.char.key),
-            "has_3d": (ROOT / "images" / bot.char.key / "model.glb").is_file() or bool(motions_3d),
-            "model_3d": f"/img/{bot.char.key}/model.glb",
-            "model_3d_pet": f"/img/{bot.char.key}/model_pet.glb" if (ROOT / "images" / bot.char.key / "model_pet.glb").is_file() else f"/img/{bot.char.key}/model.glb",
+            "first_mes": first, "user": bot.char.user_name, "sprites": sprite_set(_ik()),
+            "has_3d": (ROOT / "images" / _ik() / "model.glb").is_file() or bool(motions_3d),
+            "model_3d": f"/img/{_ik()}/model.glb",
+            "model_3d_pet": f"/img/{_ik()}/model_pet.glb" if (ROOT / "images" / _ik() / "model_pet.glb").is_file() else f"/img/{_ik()}/model.glb",
             "motions_3d": motions_3d,
             "motions_2d": motions_2d,
             "body": bot.body.payload()}

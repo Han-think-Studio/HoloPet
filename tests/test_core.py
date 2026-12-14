@@ -118,3 +118,14 @@ def test_body_state_rules_and_smoothing():
     assert 14 < bt["breathing_rate_bpm"] <= 30
     assert p["protocol_version"] == "1.0" and p["lamport"] == 1
     assert set(p["emotion_weights"]) == {"affection", "excitement", "calm"}
+
+
+def test_check_character_all_bundled_pass():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("cc", ROOT / "tools" / "check_character.py")
+    cc = importlib.util.module_from_spec(spec); spec.loader.exec_module(cc)
+    for k in ("luna_fox", "lycaon_wolf", "chloe_cat", "baekho_tiger"):
+        ok, lines = cc.check(k)
+        assert ok, "\n".join(lines)
+    ok, _ = cc.check("no_such_character_xyz")
+    assert not ok

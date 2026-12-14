@@ -55,6 +55,23 @@ powershell -ExecutionPolicy Bypass -File .\check_holopet.ps1 -Real    # 실제 �
 
 ---
 
+## 3-1. 새 펫 캐릭터 추가 (코드 수정 없음)
+```powershell
+.\.venv\Scripts\python.exe tools\new_character.py mint_rabbit --name 민트 --species 토끼 --look-from chloe_cat --voice-from chloe_cat
+.\.venv\Scripts\python.exe tools\check_character.py mint_rabbit
+.\홀로펫_캐릭터.bat mint_rabbit
+```
+- 카드·로어북·목소리 설정을 만들고, 그림은 `--look-from` 캐릭터 것을 빌려 씁니다. `images/mint_rabbit/` 폴더를 만들면 자동으로 자기 그림을 씁니다.
+- `check_character.py` 는 빠진 파일과 "없으면 무엇으로 대신하는지"를 알려 줍니다. 끝 줄이 `CHAR OK` 면 켤 수 있습니다.
+
+## 3-2. 몸 상태 신호 (꼬리·귀·호흡)
+- 답할 때마다 감정 태그와 *행동 지문*으로 `tail_wag_speed`, `ear_perk`, `breathing_rate_bpm` 값을 계산해 화면에 보냅니다 (`livechat/body.py`).
+- 작은 모델이 숫자를 직접 만들지 않으므로 형식이 깨지지 않고, 값은 이전 값과 섞여 부드럽게 바뀝니다.
+
+## 3-3. 오래 기억하기 (레코드 방식)
+- `기억해: …` 로 말하면 바로 저장되고, 4턴마다 대화에서 사실을 뽑아 `data/records/<캐릭터>/` 에 쌓습니다 (형식 검사·재시도 포함).
+- 화면의 🧠 기억 버튼으로 저장된 내용을 볼 수 있습니다. `data/` 는 git에 올라가지 않습니다.
+
 ## 4. v0.2 이후 발전 과제 (고민 노트)
 
 > v0.1은 **로컬 오프라인 홀로 펫 구조 검증 및 4종 초안 배포**에 초점을 두었습니다. 아래 항목들은 다음 단계에서 점진적으로 고도화할 예정입니다.

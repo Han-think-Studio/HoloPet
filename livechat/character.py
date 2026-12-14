@@ -27,6 +27,8 @@ class Character:
         # 이미지 (나중에 웹 UI/ComfyUI용)
         self.avatar = ext.get("avatar", "")
         self.image_prompt = ext.get("image_prompt", "")
+        # 그림 폴더(images/<키>)가 아직 없으면 다른 캐릭터 그림을 빌려 쓴다 (새 캐릭터 시작용)
+        self.images_from = ext.get("images_from", "")
 
     def fill(self, text: str) -> str:
         return (text or "").replace("{{char}}", self.name).replace("{{user}}", self.user_name)
