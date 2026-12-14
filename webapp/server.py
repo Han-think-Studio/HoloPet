@@ -1,4 +1,6 @@
-"""HoloPet 웹판 (영어, 초대 링크 전용, 가입 없음).
+"""HoloPet 웹판 (영어). 두 가지 모드:
+  local  (기본 배포판): 내 PC 에서만 열리는 1인용. 초대·한도 없음, 내 PC 의 llama-server(:1234) 와 Kokoro 음성.
+  invite (호스팅 미리보기): 초대 링크 전용, 가입 없음, 링크별·전체 하루 한도.
 
 실행:  python -m uvicorn webapp.server:app --host 127.0.0.1 --port 8780
 설정은 환경변수 또는 저장소 맨 위 .env 파일 (HOLOPET_* 줄만 읽음). .env.web.example 참고.
@@ -30,6 +32,8 @@ from livechat.records import RecordStore, keywords_of  # noqa: E402
 from webapp.llm_adapter import LLMError, make_llm  # noqa: E402
 from webapp.safety import AI_NOTICE, CRISIS_REPLY, check_reply, is_crisis  # noqa: E402
 from webapp.store import WebStore  # noqa: E402
+from webapp import tts_en  # noqa: E402
+from livechat.skins import load_theme  # noqa: E402
 
 
 # ---------------- 설정 ----------------
@@ -55,15 +59,20 @@ def _env(name: str, default: str) -> str:
 
 class Cfg:
     def __init__(self):
-        self.base_url = _env("HOLOPET_LLM_BASE_URL", "mock")
+        self.mode = _env("HOLOPET_MODE", "invite").strip().lower()
+        if self.mode not in ("local", "invite"):
+            self.mode = "invite"
+        local = self.mode == "local"
+        self.base_url = _env("HOLOPET_LLM_BASE_URL", "http://127.0.0.1:1234/v1" if local else "mock")
         self.api_key = _env("HOLOPET_LLM_API_KEY", "")
         self.model = _env("HOLOPET_LLM_MODEL", "")
         self.timeout = float(_env("HOLOPET_LLM_TIMEOUT", "60"))
         self.max_tokens = int(_env("HOLOPET_MAX_TOKENS", "180"))
-        self.global_cap = int(_env("HOLOPET_GLOBAL_DAILY_CAP", "200"))
+        self.global_cap = int(_env("HOLOPET_GLOBAL_DAILY_CAP", "1000000" if local else "200"))
         self.default_cap = int(_env("HOLOPET_DEFAULT_INVITE_CAP", "30"))
         self.min_age = int(_env("HOLOPET_MIN_AGE", "13"))
-        self.min_gap = float(_env("HOLOPET_MIN_SECONDS_BETWEEN", "1.5"))
+        self.min_gap = float(_env("HOLOPET_MIN_SECONDS_BETWEEN", "0.5" if local else "1.5"))
+        self.tts = _env("HOLOPET_TTS", "auto" if local else "off").strip().lower()  # auto | kokoro | off
         self.extract_every = int(_env("HOLOPET_EXTRACT_EVERY", "6"))
         self.data = Path(_env("HOLOPET_WEB_DATA", str(ROOT / "data" / "web")))
 
@@ -74,10 +83,23 @@ llm = make_llm(cfg.base_url, cfg.api_key, cfg.model, cfg.timeout)
 
 CHAR_DIR = Path(__file__).resolve().parent / "characters_en"
 CHARS: dict[str, dict] = {}
+MODEL_OF: dict[str, str] = {}   # 캐릭터 키 → 3D 모델을 가져올 images/<키> (스킨 팩 look_from 이면 빌린 키)
 for _p in sorted(CHAR_DIR.glob("*.json")):
-    _d = json.loads(_p.read_text(encoding="utf-8")).get("data", {})
-    if (ROOT / "images" / _p.stem / "model_pet_rigged.glb").is_file():
+    try:
+        _d = json.loads(_p.read_text(encoding="utf-8")).get("data", {})
+    except (OSError, ValueError) as _e:
+        print(f"[web] 캐릭터 카드 건너뜀 {_p.name}: {_e}", flush=True)
+        continue
+    if not all(_d.get(f) for f in ("name", "first_mes")):
+        continue
+    for _f in ("system_prompt", "description", "personality", "scenario", "mes_example"):
+        _d.setdefault(_f, "")
+    _mk = _d.get("extensions", {}).get("images_from") or _p.stem
+    if re.match(r"^[a-z][a-z0-9_]{1,31}$", _mk) and (ROOT / "images" / _mk / "model_pet_rigged.glb").is_file():
         CHARS[_p.stem] = _d
+        MODEL_OF[_p.stem] = _mk
+VOICES = tts_en.load_voice_map(ROOT)
+TTS = tts_en.KokoroTTS(ROOT) if cfg.tts in ("auto", "kokoro") else None
 
 MOODS = {"smile": "smile", "tease": "tease", "pout": "pout", "surprise": "surprise", "calm": "idle"}
 _TAG = re.compile(r"^\s*\[(\w+)\]\s*")
@@ -99,6 +121,10 @@ _mem_lock = threading.Lock()
 
 @app.middleware("http")
 async def _headers(request: Request, call_next):
+    if cfg.mode == "local":  # 내 PC 전용: 다른 기기에서 들어오면 막는다
+        host = request.client.host if request.client else ""
+        if host not in ("127.0.0.1", "::1", "localhost", "testclient"):
+            return JSONResponse({"detail": "HoloPet runs only on this computer."}, status_code=403)
     resp = await call_next(request)
     resp.headers["X-Robots-Tag"] = "noindex, nofollow"  # 비공개 서비스: 검색에 안 잡히게
     resp.headers["Referrer-Policy"] = "no-referrer"  # 초대 토큰이 다른 사이트로 새지 않게
@@ -112,9 +138,16 @@ def _secure(request: Request) -> bool:
     return request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
 
 
+LOCAL_INV = {"id": "localpc000000", "name": "this computer", "daily_cap": 1_000_000}
+LOCAL_DEV = "localdevice00000000"
+
+
 def _who(request: Request, need_age: bool = True) -> tuple[dict, str, dict]:
-    inv = store.check_invite(request.cookies.get("hp_inv"))
-    dev = request.cookies.get("hp_dev") or ""
+    if cfg.mode == "local":
+        inv, dev = LOCAL_INV, LOCAL_DEV
+    else:
+        inv = store.check_invite(request.cookies.get("hp_inv"))
+        dev = request.cookies.get("hp_dev") or ""
     if not inv or not re.match(r"^[A-Za-z0-9_-]{16,64}$", dev):
         raise HTTPException(401, "This preview is invite-only. Please open your invite link again.")
     meta = store.device_meta(inv["id"], dev)
@@ -138,13 +171,15 @@ LANDING = """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="vi
 
 @app.get("/", response_class=HTMLResponse)
 def landing(request: Request):
-    if store.check_invite(request.cookies.get("hp_inv")):
+    if cfg.mode == "local" or store.check_invite(request.cookies.get("hp_inv")):
         return RedirectResponse("/app", status_code=303)
     return HTMLResponse(LANDING)
 
 
 @app.get("/i/{token}")
 def accept_invite(token: str, request: Request):
+    if cfg.mode == "local":
+        return RedirectResponse("/app", status_code=303)
     inv = store.check_invite(token)
     if not inv:
         return HTMLResponse(LANDING, status_code=404)
@@ -158,7 +193,7 @@ def accept_invite(token: str, request: Request):
 
 @app.get("/app")
 def app_page(request: Request):
-    if not store.check_invite(request.cookies.get("hp_inv")):
+    if cfg.mode != "local" and not store.check_invite(request.cookies.get("hp_inv")):
         return RedirectResponse("/", status_code=303)
     return FileResponse(WEB / "app_en.html", headers={"Cache-Control": "no-store"})
 
@@ -173,7 +208,7 @@ def model(key: str, request: Request):
     _who(request, need_age=False)
     if key not in CHARS:
         raise HTTPException(404)
-    return FileResponse(ROOT / "images" / key / "model_pet_rigged.glb", media_type="model/gltf-binary")
+    return FileResponse(ROOT / "images" / MODEL_OF[key] / "model_pet_rigged.glb", media_type="model/gltf-binary")
 
 
 # ---------------- API ----------------
@@ -183,8 +218,10 @@ def me(request: Request):
     return {"invite": inv["name"], "age_ok": bool(meta.get("age_ok")), "min_age": cfg.min_age,
             "nickname": meta.get("nickname", ""), "remaining": store.remaining(inv["id"], _cap(inv)),
             "daily_cap": _cap(inv), "ai_notice": AI_NOTICE, "llm": "test mode" if llm.name == "mock" else "live",
+            "mode": cfg.mode, "tts_server": bool(TTS and TTS.available()),
             "chars": [{"key": k, "name": d["name"], "first_mes": _fill(d["first_mes"], d, meta),
-                       "model": f"/model/{k}.glb"} for k, d in CHARS.items()]}
+                       "model": f"/model/{k}.glb", "theme": load_theme(ROOT, k),
+                       "voice": tts_en.browser_voice(VOICES, k, d)} for k, d in CHARS.items()]}
 
 
 @app.post("/api/age")
@@ -357,6 +394,9 @@ def _chat_sync(inv: dict, dev: str, meta: dict, key: str, text: str) -> dict:
     except LLMError as e:
         print(f"[web] LLM 오류: {e}", flush=True)
         store.refund(inv["id"])  # 실패한 건 한도에서 되돌림
+        if cfg.mode == "local":
+            raise HTTPException(502, "Your pet can't reach its brain (the local model). "
+                                     "Run 'Get Models.bat' once, then restart HoloPet.")
         raise HTTPException(502, "Your pet is napping right now. Please try again in a minute.")
     mt = _TAG.match(raw)
     mood = MOODS.get(mt.group(1).lower(), "idle") if mt else "idle"
@@ -400,6 +440,31 @@ def forget(request: Request):
     return {"ok": True}
 
 
+@app.post("/api/tts")
+async def tts(request: Request):
+    _who(request)
+    if not (TTS and TTS.available()):
+        raise HTTPException(404, "No local voice engine. The browser voice is used instead.")
+    body = await request.json()
+    key = str(body.get("char", ""))
+    if key not in CHARS:
+        raise HTTPException(400, "Unknown character.")
+    text = tts_en.speakable(str(body.get("text", "")))
+    if not text:
+        raise HTTPException(400, "Nothing to say.")
+    from starlette.concurrency import run_in_threadpool
+    v = tts_en.kokoro_voice(VOICES, key, CHARS[key])
+    try:
+        wav = await run_in_threadpool(TTS.synth, text, v["voice"], v["speed"])
+    except Exception as e:  # noqa: BLE001
+        print(f"[web] 음성 오류: {e}", flush=True)
+        raise HTTPException(503, "The voice engine had a problem. The browser voice is used instead.")
+    from fastapi.responses import Response
+    return Response(wav, media_type="audio/wav", headers={"Cache-Control": "no-store"})
+
+
 @app.get("/healthz")
 def healthz():
-    return JSONResponse({"ok": True, "chars": list(CHARS), "llm": "mock" if llm.name == "mock" else "live"})
+    return JSONResponse({"ok": True, "mode": cfg.mode, "chars": list(CHARS),
+                         "llm": "mock" if llm.name == "mock" else "live",
+                         "tts": "kokoro" if (TTS and TTS.available()) else "browser"})

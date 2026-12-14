@@ -65,6 +65,14 @@ def check(key: str) -> tuple[bool, list[str]]:
         opt(rig, "얼굴 리그(head/_rig.json·_masks.png)", "표정·입모양 없이 전신 그림만 숨쉬기")
         opt((ib / "model_pet.glb").is_file() or (ib / "model.glb").is_file(), "3D 모델 model_pet.glb", "3D 보기 버튼 꺼짐")
 
+    th = ROOT / "themes" / f"{key}.json"
+    if th.exists():
+        sys.path.insert(0, str(ROOT))
+        from livechat.skins import load_theme
+        must(load_theme(ROOT, key) is not None, f"화면 색 themes/{key}.json (#rrggbb)")
+    en = ROOT / "webapp" / "characters_en" / f"{key}.json"
+    opt(en.exists(), f"영어 카드 webapp/characters_en/{key}.json", "영어 배포판에는 안 나옴")
+
     vis = ROOT / "characters" / f"{key}_visual.json"
     opt(vis.exists(), f"그림 생성 설정 characters/{key}_visual.json", "의상·자세 목록은 기본값(서기)만")
 

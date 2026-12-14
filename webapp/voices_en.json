@@ -1,0 +1,13 @@
+{
+  "_note": "North American English voices per character. 'kokoro' = local Kokoro-82M voice (Apache-2.0, downloaded by Get Models). 'browser' = fallback when Kokoro isn't installed: the first installed voice whose name contains one of these words, en-US only. Edge's online 'Natural' voices need internet; Zira, David and Mark come with Windows.",
+  "default": {"kokoro": "af_heart", "speed": 1.0,
+              "browser": {"prefer": ["Jenny", "Aria", "Ava", "Zira", "Samantha"], "pitch": 1.0, "rate": 1.0}},
+  "luna_fox": {"kokoro": "af_bella", "speed": 1.05,
+               "browser": {"prefer": ["Ava", "Jenny", "Aria", "Samantha", "Zira"], "pitch": 1.15, "rate": 1.05}},
+  "chloe_cat": {"kokoro": "af_heart", "speed": 1.1,
+                "browser": {"prefer": ["Emma", "Aria", "Jenny", "Samantha", "Zira"], "pitch": 1.25, "rate": 1.1}},
+  "baekho_tiger": {"kokoro": "am_fenrir", "speed": 0.92,
+                   "browser": {"prefer": ["Guy", "Davis", "Christopher", "David", "Alex"], "pitch": 0.8, "rate": 0.92}},
+  "lycaon_wolf": {"kokoro": "am_michael", "speed": 0.97,
+                  "browser": {"prefer": ["Andrew", "Brian", "Guy", "Mark", "David"], "pitch": 0.95, "rate": 0.97}}
+}

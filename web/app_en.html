@@ -109,7 +109,17 @@ function addMsg(kind, text) {
   $("log").scrollTop = $("log").scrollHeight;
   return d;
 }
-function setLeft(n) { $("left").textContent = `${n} of ${ME.daily_cap} chats left today`; }
+function setLeft(n) { $("left").textContent = ME.mode === "local" ? "" : `${n} of ${ME.daily_cap} chats left today`; }
+const THEME_VARS = { accent: "--accent", bg: "--bg", panel: "--panel", line: "--line", text: "--text", dim: "--muted" };
+const THEME_DEFAULT = {};
+function applyTheme(t) {
+  const root = document.documentElement.style;
+  for (const [k, v] of Object.entries(THEME_VARS)) {
+    if (!(k in THEME_DEFAULT)) THEME_DEFAULT[k] = getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+    const val = t && /^#[0-9a-fA-F]{6}$/.test(t[k] || "") ? t[k] : THEME_DEFAULT[k];
+    root.setProperty(v, val);
+  }
+}
 
 function triggerAction(text) {
   const acts = (text.match(/\*([^*]{2,80})\*/g) || []).join(" ").toLowerCase();
@@ -120,15 +130,47 @@ function triggerAction(text) {
   for (const [kind, re] of rules) if (re.test(acts)) { const now = performance.now(); petAction = { kind, start: now, until: now + 3500 }; break; }
 }
 
-function speak(text) {
-  if (!$("voice").checked || !window.speechSynthesis) return;
-  const clean = text.replace(/\*[^*]*\*/g, " ").trim();
-  if (!clean) return;
+// ---------- voice: local Kokoro (North American English) first, browser voice as fallback ----------
+let audioEl = null, serverVoiceOk = true;
+function pickBrowserVoice(pref) {
+  const all = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+  const us = all.filter(v => /^en[-_]US/i.test(v.lang));
+  for (const word of (pref && pref.prefer) || []) {
+    const hit = us.find(v => v.name.toLowerCase().includes(word.toLowerCase()));
+    if (hit) return hit;
+  }
+  return us[0] || all.find(v => /^en/i.test(v.lang)) || null;
+}
+function speakBrowser(clean) {
+  if (!window.speechSynthesis) return;
+  const pref = (cur && cur.voice) || {};
   const u = new SpeechSynthesisUtterance(clean);
-  u.lang = "en-US"; u.pitch = 1.15;
+  u.lang = "en-US"; u.pitch = pref.pitch || 1.0; u.rate = pref.rate || 1.0;
+  const v = pickBrowserVoice(pref); if (v) u.voice = v;
   u.onstart = () => { speaking = true; }; u.onend = u.onerror = () => { speaking = false; };
   speechSynthesis.cancel(); speechSynthesis.speak(u);
 }
+async function speak(text) {
+  if (!$("voice").checked) return;
+  const clean = text.replace(/\*[^*]*\*/g, " ").replace(/\[\w+\]/g, " ").replace(/\s+/g, " ").trim();
+  if (!clean) return;
+  if (ME.tts_server && serverVoiceOk && cur) {
+    try {
+      const r = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
+                                          body: JSON.stringify({ char: cur.key, text: clean }) });
+      if (!r.ok) throw new Error("tts " + r.status);
+      const url = URL.createObjectURL(await r.blob());
+      if (audioEl) { audioEl.pause(); URL.revokeObjectURL(audioEl.src); }
+      if (window.speechSynthesis) speechSynthesis.cancel();
+      audioEl = new Audio(url);
+      audioEl.onplay = () => { speaking = true; }; audioEl.onended = audioEl.onerror = () => { speaking = false; };
+      await audioEl.play();
+      return;
+    } catch (e) { serverVoiceOk = false; addMsg("sys", "The local voice didn't work, so I'm using the browser voice."); }
+  }
+  speakBrowser(clean);
+}
+if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => {};
 
 async function send(ev) {
   ev.preventDefault();
@@ -248,6 +290,7 @@ function frame() {
 // ---------- characters ----------
 async function pick(ch) {
   cur = ch;
+  applyTheme(ch.theme);
   [...$("tabs").children].forEach(b => b.classList.toggle("on", b.dataset.key === ch.key));
   $("log").innerHTML = "";
   addMsg("sys", ME.ai_notice);
@@ -264,6 +307,7 @@ async function start() {
   try { ME = await api("/api/me"); }
   catch (e) { document.body.innerHTML = `<p style="padding:24px">${esc(e.message)}</p>`; return; }
   if (ME.llm === "test mode") $("testBadge").hidden = false;
+  if (ME.mode === "local") { $("voice").checked = true; }
   $("ageQ").textContent = `Are you ${ME.min_age} or older?`;
   if (!ME.age_ok) { $("ageModal").classList.add("show"); return; }
   boot();

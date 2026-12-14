@@ -1,0 +1,14 @@
+# Files left out of release zips (git archive) and GitHub's "Source code" downloads.
+# Hosted/invite web mode is not part of the first release.
+run_web.ps1 export-ignore
+tunnel_web.ps1 export-ignore
+.env.web.example export-ignore
+tools/invite.py export-ignore
+# Korean desktop launchers and developer setup (the release has its own English launchers)
+*펫*.bat export-ignore
+install_holopet.ps1 export-ignore
+check_holopet.ps1 export-ignore
+electron_pet/** export-ignore
+tests/** export-ignore
+.github/** export-ignore
+build_release.ps1 export-ignore

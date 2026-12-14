@@ -1,0 +1,6 @@
+# HoloPet English release (local app) — packages bundled in the portable zip.
+# The voice engine (kokoro-onnx, which pulls GPL-licensed espeak-ng/phonemizer) is NOT bundled:
+# "Get Models.bat" installs it on the user's own computer.
+fastapi>=0.110
+uvicorn>=0.29
+numpy>=1.26
