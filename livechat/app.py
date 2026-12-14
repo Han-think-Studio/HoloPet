@@ -151,11 +151,17 @@ class Bot:
                 history = [{"role": "assistant", "content": self.char.fill(self.char.first_mes)}] + history
         return prepare_messages(system, history, chat.get("merge_system", True))
 
-    def reply(self, user_text: str) -> str:
-        m = REMEMBER_RE.match(user_text)
+    def hear(self, speaker: str, text: str):
+        """다른 펫의 말을 듣기만 함 (대화 맥락에만 넣고, 사용자 기록에는 안 남김)."""
+        self.memory.add("user", f"{speaker}: {text}")
+
+    def reply(self, user_text: str, record: bool = True) -> str:
+        """record=False: 다른 펫과 주고받는 말. 사용자에 대한 장기기록·사실 뽑기에서 뺀다."""
+        m = REMEMBER_RE.match(user_text) if record else None
         if m:  # '기억해: ...' 는 사용자 말 그대로 바로 기억
             self.records.add_fact(m.group(1).strip(), source="user")
-        self.records.append_turn("user", user_text)
+        if record:
+            self.records.append_turn("user", user_text)
         self.memory.add("user", user_text)
         for attempt in range(2):
             text = self._stream_once(speak=True)
@@ -168,6 +174,8 @@ class Bot:
         self.memory.add("assistant", text)
         self.memory.save()
         self.memory.maybe_compress(self.summarize, self.char.name, self.char.user_name)
+        if not record:
+            return text
         self.records.append_turn("assistant", text)
         self.records.maybe_extract(int(self.cfg.get("records", {}).get("extract_every_turns", 4)),
                                    self.extract_complete, self.char.name, self.char.user_name)

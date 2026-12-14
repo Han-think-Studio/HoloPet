@@ -46,10 +46,10 @@ def wait_ok(url: str, secs: float, proc: subprocess.Popen | None = None) -> bool
     return False
 
 
-def chat(text: str, timeout: float) -> list[dict]:
+def chat(text: str, timeout: float, path: str = "/api/chat", **extra) -> list[dict]:
     req = urllib.request.Request(
-        f"http://127.0.0.1:{WEB_PORT}/api/chat",
-        data=json.dumps({"text": text}, ensure_ascii=False).encode("utf-8"),
+        f"http://127.0.0.1:{WEB_PORT}{path}",
+        data=json.dumps({"text": text, **extra}, ensure_ascii=False).encode("utf-8"),
         headers={"Content-Type": "application/json"}, method="POST")
     events = []
     with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -183,6 +183,28 @@ def main() -> int:
             check("기록이 재시작 후에도 남음", rec2.get("turns", 0) >= rec.get("turns", 0) + 2, f"턴 {rec2.get('turns')}")
         except Exception as e:
             check("레코드 장기기억", False, str(e))
+
+        # ---- 두 펫 대화 ----
+        try:
+            st = json.loads(get(f"http://127.0.0.1:{WEB_PORT}/api/state")[1])
+            others = [c for c in st.get("chars", []) if c != st.get("char")]
+            if not others:
+                check("두 펫 대화", False, "짝꿍으로 고를 다른 캐릭터가 없음")
+            else:
+                before = json.loads(get(f"http://127.0.0.1:{WEB_PORT}/api/records")[1]).get("turns", 0)
+                evs = chat("둘이 인사해 봐", 300 if a.real else 30, path="/api/duo", partner=others[0], rounds=2)
+                turns = [e for e in evs if e.get("t") == "turn"]
+                errs = [e.get("v") for e in evs if e.get("t") == "error"]
+                names = " → ".join(t.get("name", "?") for t in turns)
+                check("두 펫 대화 (차례 4번: 메인→짝꿍→메인→짝꿍)",
+                      len(turns) == 4 and [t["main"] for t in turns] == [True, False, True, False] and not errs,
+                      names or "; ".join(map(str, errs)))
+                check("두 펫 대화 글자 조각", sum(1 for e in evs if e.get("t") == "token") > 4)
+                time.sleep(0.5)
+                after = json.loads(get(f"http://127.0.0.1:{WEB_PORT}/api/records")[1]).get("turns", 0)
+                check("펫끼리 말은 사용자 기록에 안 섞임", after == before + 2, f"턴 {before} → {after}")
+        except Exception as e:
+            check("두 펫 대화", False, str(e))
     finally:
         stop_web()
         for p in procs:

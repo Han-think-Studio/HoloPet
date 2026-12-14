@@ -638,6 +638,89 @@ async def chat(req: Request):
     return StreamingResponse(gen(), media_type="text/event-stream")
 
 
+# ---------- 두 펫 대화 (같은 언어 모델로 번갈아) ----------
+_partner = {"bot": None}
+
+
+def _get_partner(key: str):
+    from .duo import make_partner
+    p = _partner["bot"]
+    if p is None or p.char.key != key:
+        if p is not None:
+            p.close()
+        p = _partner["bot"] = make_partner(cfg, key)
+    return p
+
+
+@app.post("/api/duo")
+async def duo(req: Request):
+    body = await req.json()
+    text = (body.get("text") or "").strip()
+    key = (body.get("partner") or "").strip()
+    rounds = int(body.get("rounds") or 1)
+    if not key or key == bot.char.key:
+        return JSONResponse({"error": "다른 캐릭터를 짝꿍으로 골라 주세요"}, status_code=400)
+
+    def gen():
+        global _events
+        if not _lock.acquire(timeout=1):
+            yield f"data: {json.dumps({'t': 'error', 'v': '이전 대답을 만드는 중이에요'}, ensure_ascii=False)}\n\n"
+            return
+        q: queue.Queue = queue.Queue()
+        _events = q
+
+        def work():
+            from .duo import run
+            try:
+                partner = _get_partner(key)
+                partner.on_token = lambda piece: q.put({"t": "token", "v": piece})
+
+                def on_turn(who, is_main):
+                    _emo_sent["v"] = not is_main  # 짝꿍 차례엔 메인 표정 이벤트를 막음
+                    q.put({"t": "turn", "who": who.char.key, "name": who.char.name, "main": is_main})
+                    if is_main and web_tts:
+                        web_tts.stop()
+
+                def on_done(who, reply):
+                    emo = who.last_emotion or guess_emotion(reply)
+                    is_main = who is bot
+                    q.put({"t": "emotion", "v": emo, "who": who.char.key, "main": is_main})
+                    q.put({"t": "body", "v": who.body.update(emo, reply), "who": who.char.key, "main": is_main})
+                    q.put({"t": "turn_end", "who": who.char.key, "main": is_main})
+                    if is_main and web_tts:
+                        web_tts.wait_idle(timeout=180)
+
+                orig = bot.tts
+                bot.tts = web_tts
+                try:
+                    run(bot, partner, text, rounds, on_turn, on_done)
+                finally:
+                    bot.tts = orig
+            except LLMError as e:
+                q.put({"t": "error", "v": str(e)})
+            except FileNotFoundError as e:
+                q.put({"t": "error", "v": f"짝꿍 캐릭터를 못 찾았어요: {e}"})
+            except Exception as e:
+                q.put({"t": "error", "v": f"오류: {e}"})
+            finally:
+                q.put({"t": "done", "stats": bot.last_stats})
+
+        if web_tts:
+            web_tts.stop()
+        threading.Thread(target=work, daemon=True).start()
+        try:
+            while True:
+                ev = q.get()
+                yield f"data: {json.dumps(ev, ensure_ascii=False)}\n\n"
+                if ev["t"] == "done":
+                    break
+        finally:
+            _events = None
+            _lock.release()
+
+    return StreamingResponse(gen(), media_type="text/event-stream")
+
+
 @app.post("/api/stt")
 async def stt_transcribe(req: Request):
     """브라우저 AudioContext에서 직접 캡처한 16kHz float32 PCM을 로컬 faster-whisper(CPU int8, 한국어)로 오프라인 전사 (ffmpeg/PyAV 불필요)."""

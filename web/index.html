@@ -79,6 +79,7 @@
   .input button:disabled { opacity:.5; cursor:default; }
   .start { position:fixed; inset:0; background:rgba(0,0,0,.75); display:flex; align-items:center; justify-content:center; z-index:10; }
   .start button { background:var(--accent); color:#fff; border:0; border-radius:12px; padding:14px 26px; font-size:17px; cursor:pointer; }
+  .msg.partner { border-left: 3px solid #f0abfc; opacity: .95; }
 </style>
 </head>
 <body>
@@ -147,6 +148,8 @@
   <div class="side">
     <div class="bar">
       <select id="charSel" title="캐릭터"></select>
+      <select id="duoSel" title="짝꿍 펫: 고르면 두 펫이 번갈아 대화 (같은 언어 모델 하나로)"><option value="">짝꿍 없음</option></select>
+      <select id="duoRounds" title="짝꿍과 주고받는 횟수"><option value="1">1번</option><option value="2">2번</option><option value="3">3번</option></select>
       <select id="backendSel" title="대화 모델">
         <option value="lmstudio">로컬 / OpenAI 호환</option>
         <option value="claude">Claude API</option>
@@ -921,13 +924,18 @@ async function send() {
   $("text").value = ""; $("send").disabled = true;
   stopAudio(); initAudio();
   addMsg("me", text);
-  const d = addMsg("bot", "…"); let full = "";
+  let d = addMsg("bot", "…"); let full = "";
+  const duoKey = $("duoSel") ? $("duoSel").value : "";
+  let turnName = "", turnMain = true, turnStarted = false;
   if (document.body.classList.contains("pet-mode")) {
     $("petBubble").innerHTML = `<span style="color:#93c5fd">🗣️ ${text}</span><br><span style="color:#fde68a">💭 ${(S && S.name) || "캐릭터"} 생각 중...</span>`;
     $("petBubble").style.display = "block";
   }
   try {
-    const r = await fetch("/api/chat", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ text }) });
+    const r = duoKey
+      ? await fetch("/api/duo", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ text, partner: duoKey, rounds: +($("duoRounds").value || 1) }) })
+      : await fetch("/api/chat", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ text }) });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); addMsg("sys", j.error || ("서버 오류 " + r.status)); throw null; }
     const reader = r.body.getReader(); const dec = new TextDecoder(); let rest = "";
     while (true) {
       const { value, done } = await reader.read(); if (done) break;
@@ -936,7 +944,16 @@ async function send() {
       for (const p of parts) {
         if (!p.startsWith("data: ")) continue;
         const ev = JSON.parse(p.slice(6));
-        if (ev.t === "token") { full += ev.v; setMsg(d, full); $("log").scrollTop = 1e9; if (typeof triggerPetAction === "function" && ev.v.includes("*")) triggerPetAction(full); }
+        if (ev.t === "turn") {
+          // 두 펫 대화: 말하는 차례마다 새 말풍선 (짝꿍은 이름표 + 다른 색)
+          if (turnStarted) { d = addMsg("bot", "…"); full = ""; }
+          turnStarted = true; turnName = ev.name; turnMain = ev.main;
+          if (!turnMain) d.classList.add("partner");
+          continue;
+        }
+        if (ev.t === "turn_end") { speakWithBrowser(full, !turnMain); continue; }
+        if (ev.main === false && (ev.t === "emotion" || ev.t === "body")) continue;  // 화면 펫은 메인만 움직임
+        if (ev.t === "token") { full += ev.v; setMsg(d, (turnStarted && !turnMain ? `[${turnName}] ` : "") + full); $("log").scrollTop = 1e9; if (turnMain && typeof triggerPetAction === "function" && ev.v.includes("*")) triggerPetAction(full); }
         else if (ev.t === "audio") playWav(ev.b64);
         else if (ev.t === "emotion") setEmotion(ev.v);
         else if (ev.t === "body") applyBody(ev.v);
@@ -948,10 +965,10 @@ async function send() {
             $("petBubble").style.display = "block";
           }
         }
-        else if (ev.t === "done") { if (ev.stats) $("modelTag").title = JSON.stringify(ev.stats); speakWithBrowser(full); }
+        else if (ev.t === "done") { if (ev.stats) $("modelTag").title = JSON.stringify(ev.stats); if (!turnStarted) speakWithBrowser(full); }
       }
     }
-  } catch (e) { addMsg("sys", "연결 오류: " + e); }
+  } catch (e) { if (e) addMsg("sys", "연결 오류: " + e); }
   $("send").disabled = false; $("text").focus();
 }
 
@@ -964,17 +981,19 @@ function cleanForSpeech(t) {
     .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
     .replace(/[#>`_~]/g, "").replace(/\s+/g, " ").trim();
 }
-function speakWithBrowser(text) {
-  if (!S || !S.tts_browser_fallback || !("speechSynthesis" in window)) return;
+function speakWithBrowser(text, partner = false) {
+  // 짝꿍 펫은 음성 서버를 안 쓰므로, 음성 서버가 켜져 있어도 브라우저 음성으로 (목소리 높이를 바꿔 구분)
+  if (!S || !(S.tts_browser_fallback || partner) || !("speechSynthesis" in window)) return;
   const say = cleanForSpeech(text);
   if (!say) return;
-  window.speechSynthesis.cancel();
+  if (!partner) window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(say);
   u.lang = "ko-KR";
+  if (partner) { u.pitch = 1.35; u.rate = 1.05; }
   const ko = window.speechSynthesis.getVoices().find(v => (v.lang || "").toLowerCase().startsWith("ko"));
   if (ko) u.voice = ko;
-  u.onstart = () => { browserSpeaking = true; };
-  u.onend = u.onerror = () => { browserSpeaking = false; };
+  u.onstart = () => { if (!partner) browserSpeaking = true; };
+  u.onend = u.onerror = () => { if (!partner) browserSpeaking = false; };
   window.speechSynthesis.speak(u);
 }
 
@@ -982,6 +1001,11 @@ async function loadState(st) {
   S = st || await (await fetch("/api/state")).json();
   if (S.body) applyBody(S.body);
   $("charSel").innerHTML = S.chars.map(c => `<option value="${c}" ${c === S.char ? "selected" : ""}>${c}</option>`).join("");
+  if ($("duoSel")) {
+    const keep = $("duoSel").value;
+    $("duoSel").innerHTML = `<option value="">짝꿍 없음</option>` + S.chars.filter(c => c !== S.char).map(c => `<option value="${c}">🐾 ${c}</option>`).join("");
+    if (keep && keep !== S.char) $("duoSel").value = keep;
+  }
   $("backendSel").value = S.backend;
   if ($("ttsEngineSel") && Array.isArray(S.tts_engines) && S.tts_engines.length) {
     $("ttsEngineSel").innerHTML = S.tts_engines.map(e => `<option value="${e.id}">${e.label}</option>`).join("");
