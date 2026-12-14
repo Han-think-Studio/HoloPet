@@ -11,6 +11,7 @@ from .llm import LLMError, LMStudioClient, prepare_messages
 from .claude_llm import ClaudeClient
 from .lorebook import Lorebook
 from .memory import Memory
+from .records import REMEMBER_RE, RecordStore
 from .sentence import SentenceSplitter
 from .tts import make_tts
 
@@ -100,6 +101,11 @@ class Bot:
             ROOT / "data" / f"{self.char.key}_memory.json",
             m["history_turns"], m["summarize_chunk_turns"], m.get("save", True),
         )
+        rc = self.cfg.get("records", {})
+        rec_root = Path(rc["dir"]) if rc.get("dir") else ROOT / "data" / "records"
+        if not rec_root.is_absolute():
+            rec_root = ROOT / rec_root
+        self.records = RecordStore(rec_root / self.char.key, enabled=rc.get("enabled", m.get("save", True)))
         if self.tts:
             self.tts.close()
         self.tts = make_tts(self.cfg["tts"]["engine"] if self.tts_enabled else "none", self.char.tts, self.cfg["tts"])
@@ -122,17 +128,32 @@ class Bot:
             time.sleep(3)  # 모델 교체/로딩 중이면 잠깐 뒤 한 번 더
             return self.client.complete(h, msgs)
 
+    def extract_complete(self, prompt: str) -> str:
+        """레코드 기억용 사실 뽑기 (helper 모델)."""
+        h = self.helper_cfg
+        msgs = prepare_messages("너는 대화에서 오래 기억할 사실만 짧게 뽑는 도우미다.",
+                                [{"role": "user", "content": prompt}], h.get("merge_system", False))
+        return self.client.complete(h, msgs)
+
     def build_messages(self) -> list:
         summary, history = self.memory.snapshot()
-        lore = self.char.fill(self.lore.select(self.memory.recent_user_text(), self.cfg["lore_budget_chars"]))
+        recent = self.memory.recent_user_text()
+        lore = self.char.fill(self.lore.select(recent, self.cfg["lore_budget_chars"]))
+        rc = self.cfg.get("records", {})
+        records = self.records.select(recent, int(rc.get("budget_chars", 400)), int(rc.get("top_k", 5)))
         chat = self.chat_cfg
-        system = self.char.build_system(lore=lore, summary=summary, include_examples=chat.get("include_examples", True))
+        system = self.char.build_system(lore=lore, summary=summary, records=records,
+                                        include_examples=chat.get("include_examples", True))
         if not summary and (not history or history[0]["role"] != "assistant"):
             if self.char.first_mes:
                 history = [{"role": "assistant", "content": self.char.fill(self.char.first_mes)}] + history
         return prepare_messages(system, history, chat.get("merge_system", True))
 
     def reply(self, user_text: str) -> str:
+        m = REMEMBER_RE.match(user_text)
+        if m:  # '기억해: ...' 는 사용자 말 그대로 바로 기억
+            self.records.add_fact(m.group(1).strip(), source="user")
+        self.records.append_turn("user", user_text)
         self.memory.add("user", user_text)
         for attempt in range(2):
             text = self._stream_once(speak=True)
@@ -145,6 +166,9 @@ class Bot:
         self.memory.add("assistant", text)
         self.memory.save()
         self.memory.maybe_compress(self.summarize, self.char.name, self.char.user_name)
+        self.records.append_turn("assistant", text)
+        self.records.maybe_extract(int(self.cfg.get("records", {}).get("extract_every_turns", 4)),
+                                   self.extract_complete, self.char.name, self.char.user_name)
         return text
 
     def _strip_tag(self, stream):

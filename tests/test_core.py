@@ -58,3 +58,48 @@ def test_memory_roundtrip(tmp_path):
     m.save()
     m2 = Memory(tmp_path / "m.json", history_turns=2, chunk_turns=1)
     assert m2.snapshot()[1][0]["content"] == "나는 허브차를 좋아해"
+
+
+# ---------- 레코드 장기기억 ----------
+from livechat.records import RecordStore, parse_fact_lines, REMEMBER_RE  # noqa: E402
+
+
+def test_parse_fact_lines_validates_format():
+    raw = "- 사용자는 캐모마일 차를 좋아한다 | 캐모마일, 차\n잡담입니다\n- ok | x\n없음"
+    facts = parse_fact_lines(raw)
+    assert len(facts) == 2  # '잡담입니다'는 키워드 없어도 한글 문장이라 통과, 'ok'는 너무 짧아 탈락
+    assert facts[0]["keys"] == ["캐모마일", "차"] or facts[0]["keys"][0] == "캐모마일"
+    assert parse_fact_lines("없음") == []
+
+
+def test_record_store_dedupe_select_and_reload(tmp_path):
+    r = RecordStore(tmp_path / "luna")
+    assert r.add_fact("내 생일은 3월 14일이야", source="user")
+    assert not r.add_fact("내 생일은 3월 14일이야!")  # 중복
+    r.add_fact("사용자는 캐모마일 차를 좋아한다", ["캐모마일", "차"])
+    r.append_turn("user", "안녕")
+    assert "3월 14일" in r.select("내 생일 기억나?")
+    assert "캐모마일" in r.select("캐모마일 차 마실래?")
+    assert r.select("날씨 어때") == ""
+    r2 = RecordStore(tmp_path / "luna")
+    assert len(r2.facts) == 2 and r2.turn_count == 1
+
+
+def test_extract_retries_when_format_is_wrong(tmp_path):
+    r = RecordStore(tmp_path / "x")
+    calls = []
+
+    # 첫 응답은 형식이 틀린 영어 → 검증 실패 → 더 엄격한 지시로 재시도
+    def fake_complete_en(prompt):
+        calls.append(prompt)
+        return "sorry" if len(calls) == 1 else "- 사용자는 등산을 좋아한다 | 등산"
+
+    added = r.extract_now([{"role": "user", "text": "나 등산 좋아해"}], fake_complete_en, "루나", "나")
+    assert added == 1 and len(calls) == 2
+    log = (tmp_path / "x" / "extract_log.jsonl").read_text(encoding="utf-8").strip().splitlines()
+    assert len(log) == 2 and '"ok": false' in log[0] and '"ok": true' in log[1]
+
+
+def test_remember_command():
+    assert REMEMBER_RE.match("기억해: 나는 고양이를 키워").group(1) == "나는 고양이를 키워"
+    assert REMEMBER_RE.match("오늘 뭐 기억해?") is None

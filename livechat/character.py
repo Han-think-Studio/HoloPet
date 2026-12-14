@@ -39,9 +39,9 @@ class Character:
         blocks = [b.strip() for b in re.split(r"<START>", self.mes_example or "") if b.strip()]
         return "\n\n".join(self.fill(b) for b in blocks)
 
-    def build_system(self, lore: str = "", summary: str = "", include_examples: bool = True) -> str:
+    def build_system(self, lore: str = "", summary: str = "", include_examples: bool = True, records: str = "") -> str:
         if self.mode == "assistant":
-            return self._build_assistant(lore, summary)
+            return self._build_assistant(lore, summary, records)
         parts = [
             f"너는 지금부터 '{self.name}'(이)라는 캐릭터로서 {self.user_name}와 실시간 음성 대화를 한다.",
             "규칙:",
@@ -68,6 +68,8 @@ class Character:
             parts.append(f"\n[상황]\n{self.fill(self.scenario)}")
         if lore:
             parts.append(f"\n[참고 지식 - 필요할 때만 자연스럽게 활용]\n{lore}")
+        if records:
+            parts.append(f"\n[{self.user_name}에 대해 오래 기억하는 것 - 지금 대화와 관련 있을 때만 자연스럽게]\n{records}")
         if summary:
             parts.append(f"\n[지금까지의 대화 기억]\n{summary}")
         ex = self.examples() if include_examples else ""
@@ -78,7 +80,7 @@ class Character:
         return "\n".join(parts)
 
 
-    def _build_assistant(self, lore: str, summary: str) -> str:
+    def _build_assistant(self, lore: str, summary: str, records: str = "") -> str:
         parts = [
             f"너는 '{self.name}', {self.user_name}의 개인 비서다.",
             "- 기본은 한국어로 답한다. 코드·명령어·고유명사는 원문 그대로 쓴다.",
@@ -93,6 +95,8 @@ class Character:
                 parts.append((f"\n[{title}]\n" if title else "") + self.fill(body))
         if lore:
             parts.append(f"\n[참고 자료]\n{lore}")
+        if records:
+            parts.append(f"\n[오래 기억하는 것]\n{records}")
         if summary:
             parts.append(f"\n[지금까지의 대화 기억]\n{summary}")
         return "\n".join(parts)

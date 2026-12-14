@@ -2,7 +2,8 @@
 
 1) 가짜 언어 모델 서버를 켜고
 2) 임시 설정으로 화면 서버(livechat.web)를 음성 없이 켠 뒤
-3) /api/state, 3D 라이브러리, 캐릭터 3D 모델, /api/chat 스트리밍을 차례로 확인한다.
+3) /api/state, 3D 라이브러리, 캐릭터 3D 모델, /api/chat 스트리밍을 차례로 확인하고
+4) 레코드 장기기억이 서버를 껐다 켠 뒤에도 프롬프트에 다시 들어가는지 확인한다.
 사용자 설정 파일과 대화 기억 파일은 건드리지 않는다.
 
 실행: python tools/smoke_test.py [--char luna_fox] [--real]
@@ -85,21 +86,41 @@ def main() -> int:
     cfg.setdefault("tts", {})["enabled"] = False
 
     tmp = Path(tempfile.mkdtemp(prefix="holopet_smoke_"))
+    cfg["records"] = {"enabled": True, "dir": str(tmp / "records"), "extract_every_turns": 1, "budget_chars": 400, "top_k": 5}
+    dump = tmp / "last_request.json"
     cfg_path = tmp / "config_smoke.json"
     cfg_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
 
     procs: list[subprocess.Popen] = []
     log = open(tmp / "web.log", "w", encoding="utf-8")
-    try:
-        if not a.real:
-            procs.append(subprocess.Popen([sys.executable, str(ROOT / "tools" / "fake_llm_server.py"), "--port", str(FAKE_PORT)],
-                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
-            check("가짜 언어 모델 서버", wait_ok(f"http://127.0.0.1:{FAKE_PORT}/v1/models", 15, procs[-1]))
-        env = {**os.environ, "LIVECHAT_CONFIG": str(cfg_path), "LIVECHAT_CHAR": a.char, "PYTHONUTF8": "1"}
+    env = {**os.environ, "LIVECHAT_CONFIG": str(cfg_path), "LIVECHAT_CHAR": a.char, "PYTHONUTF8": "1",
+           "FAKE_LLM_DUMP": str(dump)}
+
+    def start_web() -> bool:
         web = subprocess.Popen([sys.executable, "-X", "utf8", "-m", "livechat.web", "--port", str(WEB_PORT), "--no-browser", "--no-tts"],
                                cwd=str(ROOT), env=env, stdout=log, stderr=subprocess.STDOUT)
         procs.append(web)
-        up = wait_ok(f"http://127.0.0.1:{WEB_PORT}/api/state", 120 if a.real else 40, web)
+        return wait_ok(f"http://127.0.0.1:{WEB_PORT}/api/state", 120 if a.real else 40, web)
+
+    def stop_web():
+        try:
+            urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{WEB_PORT}/api/shutdown", method="POST"), timeout=2)
+        except Exception:
+            pass
+        end = time.time() + 10
+        while time.time() < end:
+            try:
+                get(f"http://127.0.0.1:{WEB_PORT}/api/state", 1)
+                time.sleep(0.3)
+            except Exception:
+                break
+
+    try:
+        if not a.real:
+            procs.append(subprocess.Popen([sys.executable, str(ROOT / "tools" / "fake_llm_server.py"), "--port", str(FAKE_PORT)],
+                                          env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+            check("가짜 언어 모델 서버", wait_ok(f"http://127.0.0.1:{FAKE_PORT}/v1/models", 15, procs[-1]))
+        up = start_web()
         check("화면 서버 켜짐 (/api/state)", up, "" if up else f"로그: {tmp / 'web.log'}")
         if not up:
             return finish(results, tmp)
@@ -136,12 +157,30 @@ def main() -> int:
             check("대화 스트리밍 (글자 조각)", bool(toks) and not errs, (toks[:40] + "…") if toks else "; ".join(map(str, errs)))
             check("감정 태그 → 표정", bool(emo), ", ".join(map(str, emo)))
             check("응답 끝 신호", any(e.get("t") == "done" for e in evs))
-    finally:
+
+        # ---- 레코드 장기기억 ----
         try:
-            urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{WEB_PORT}/api/shutdown", method="POST"), timeout=2)
-        except Exception:
-            pass
-        time.sleep(0.8)
+            chat("기억해: 내 생일은 3월 14일이야", 300 if a.real else 30)
+            time.sleep(3 if a.real else 1.5)  # 백그라운드 사실 뽑기 대기
+            rec = json.loads(get(f"http://127.0.0.1:{WEB_PORT}/api/records")[1])
+            facts = rec.get("facts", [])
+            check("기억해 명령 → 사실 저장", any(f.get("source") == "user" and "3월 14일" in f.get("text", "") for f in facts),
+                  f"사실 {len(facts)}개 · 턴 {rec.get('turns')}")
+            if not a.real:
+                check("대화에서 사실 자동 추출(재시도·검증)", any(f.get("source") == "auto" for f in facts),
+                      ", ".join(f.get("text", "") for f in facts if f.get("source") == "auto"))
+            stop_web()
+            check("서버 다시 켜기", start_web())
+            chat("내 생일 언제인지 알아?", 300 if a.real else 30)
+            if not a.real:
+                sent = dump.read_text(encoding="utf-8") if dump.exists() else ""
+                check("다시 켠 뒤 기억이 프롬프트에 들어감", "3월 14일" in sent)
+            rec2 = json.loads(get(f"http://127.0.0.1:{WEB_PORT}/api/records")[1])
+            check("기록이 재시작 후에도 남음", rec2.get("turns", 0) >= rec.get("turns", 0) + 2, f"턴 {rec2.get('turns')}")
+        except Exception as e:
+            check("레코드 장기기억", False, str(e))
+    finally:
+        stop_web()
         for p in procs:
             if p.poll() is None:
                 p.terminate()

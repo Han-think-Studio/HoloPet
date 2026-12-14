@@ -476,6 +476,15 @@ def state():
             "motions_2d": motions_2d}
 
 
+@app.get("/api/records")
+def records_list():
+    """레코드 장기기억: 지금 캐릭터가 기억하는 사실 목록과 기록 개수."""
+    r = bot.records
+    return {"char": bot.char.key, "enabled": r.enabled, "turns": r.turn_count,
+            "facts": [{"id": f.get("id"), "text": f.get("text"), "keys": f.get("keys", []),
+                       "source": f.get("source"), "ts": f.get("ts")} for f in r.facts]}
+
+
 @app.post("/api/llm/test")
 async def llm_test(req: Request):
     from .llm import LMStudioClient

@@ -7,11 +7,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 REPLY = "[웃음] *꼬리를 살랑 흔든다.* 어서 와, 자기! 오늘은 허브차 우려뒀어. 같이 마실래?"
 SUMMARY = "- 사용자는 허브차를 좋아한다."
+FACTS = "- 사용자는 캐모마일 차를 좋아한다 | 캐모마일, 차"
+DUMP = os.environ.get("FAKE_LLM_DUMP", "")  # 마지막 대화 요청을 이 파일에 저장 (점검용)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -39,8 +42,16 @@ class Handler(BaseHTTPRequestHandler):
         if not self.path.rstrip("/").endswith("/chat/completions"):
             return self._json(404, {"error": "not found"})
         msgs = body.get("messages") or []
-        is_summary = any("요약" in (m.get("content") or "") for m in msgs[:1]) and not body.get("stream")
-        text = SUMMARY if is_summary else REPLY
+        joined = "\n".join(m.get("content") or "" for m in msgs)
+        if body.get("stream") and DUMP:
+            with open(DUMP, "w", encoding="utf-8") as fp:
+                json.dump(msgs, fp, ensure_ascii=False)
+        if not body.get("stream") and "오래 기억할 사실" in joined:
+            text = FACTS
+        elif not body.get("stream") and "요약" in joined:
+            text = SUMMARY
+        else:
+            text = REPLY
         if not body.get("stream"):
             return self._json(200, {"choices": [{"message": {"role": "assistant", "content": text}}]})
         self.send_response(200)

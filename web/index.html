@@ -158,6 +158,7 @@
       </select>
       <button id="ttsBtn">🔊 음성</button>
       <button id="llmCfgBtn" title="LLM 서버 연결 · 말하기 호흡 설정">⚙️ LLM</button>
+      <button id="recordsBtn" title="오래 기억하는 사실 보기 ('기억해: ...'로 직접 추가)">🧠 기억</button>
       <button id="resetBtn" title="기억 지우기">↺</button>
       <button id="quitBtn" title="서버 끄기 (TTS 포함)">⏻ 끄기</button>
       <span class="tag" id="modelTag"></span>
@@ -1043,6 +1044,14 @@ $("charSel").onchange = async e => { const j = await setConfig({ char: e.target.
 $("backendSel").onchange = e => setConfig({ backend: e.target.value });
 $("ttsEngineSel").onchange = async e => { addMsg("sys", `TTS 엔진 전환 중 (${e.target.value})... 첫 로딩은 15~35초 걸릴 수 있어요.`); await setConfig({ tts_engine: e.target.value, tts: true }); };
 $("ttsBtn").onclick = () => setConfig({ tts: !S.tts });
+$("recordsBtn").onclick = async () => {
+  try {
+    const r = await (await fetch("/api/records")).json();
+    if (!r.enabled) { addMsg("sys", "장기기억이 꺼져 있어요 (config 의 records.enabled)"); return; }
+    const lines = (r.facts || []).slice(-15).map(f => `${f.source === "user" ? "📌" : "·"} ${f.text}`);
+    addMsg("sys", `${S ? S.name : ""} 장기기억 · 사실 ${r.facts.length}개 · 대화 기록 ${r.turns}턴` + (lines.length ? "\n" + lines.join("\n") : "\n(아직 없음 · '기억해: ...' 로 바로 추가)"));
+  } catch (e) { addMsg("sys", "기억 불러오기 실패: " + e); }
+};
 $("resetBtn").onclick = async () => { const j = await setConfig({ reset:true }); if (j) { $("log").innerHTML = ""; if (j.first_mes) addMsg("bot", j.first_mes); } };
 $("quitBtn").onclick = async () => { if (!confirm("LiveChat 서버를 끌까요?")) return; await fetch("/api/shutdown", { method:"POST" }).catch(() => {}); document.body.innerHTML = "<div class='noart'>종료됨 — 창을 닫으셔도 됩니다</div>"; };
 $("send").onclick = send;
