@@ -30,6 +30,8 @@ app = FastAPI()
 app.mount("/img", StaticFiles(directory=str(ROOT / "images")), name="img")
 if (ROOT / "web" / "vendor").is_dir():
     app.mount("/vendor", StaticFiles(directory=str(ROOT / "web" / "vendor")), name="vendor")
+if (ROOT / "web" / "js").is_dir():
+    app.mount("/js", StaticFiles(directory=str(ROOT / "web" / "js")), name="js")
 WEB = ROOT / "web"
 
 _lock = threading.Lock()
@@ -480,6 +482,7 @@ def state():
             "has_3d": (ROOT / "images" / _ik() / "model.glb").is_file() or bool(motions_3d),
             "model_3d": f"/img/{_ik()}/model.glb",
             "model_3d_pet": f"/img/{_ik()}/model_pet.glb" if (ROOT / "images" / _ik() / "model_pet.glb").is_file() else f"/img/{_ik()}/model.glb",
+            "model_3d_rig": f"/img/{_ik()}/model_pet_rigged.glb" if (ROOT / "images" / _ik() / "model_pet_rigged.glb").is_file() else None,
             "motions_3d": motions_3d,
             "motions_2d": motions_2d,
             "body": bot.body.payload()}

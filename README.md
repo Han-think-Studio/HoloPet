@@ -78,6 +78,17 @@ powershell -ExecutionPolicy Bypass -File .\check_holopet.ps1 -Real    # 실제 �
 - 짝꿍은 아직 글자와 브라우저 음성(조금 높은 목소리)만 나오고, 화면에 그려지는 건 메인 펫 하나입니다.
 - 펫끼리 나눈 말은 사용자에 대한 장기기록에 섞이지 않습니다.
 
+## 3-5. 3D 펫 (뼈대 자동 붙이기)
+- 저장소의 3D 모델(`images/<캐릭터>/model.glb`)에는 원래 뼈대가 없어서 몸 전체만 기울었습니다. `tools/autorig_glb.py` 가 몸 모양을 읽어 골반·허리·가슴·목·머리·양 귀·꼬리 4마디·팔(보이는 쪽만)에 뼈대와 피부 가중치를 붙여 `model_pet_rigged.glb`, `model_rigged.glb`, `rig.json`, `rig_preview.png` 를 만듭니다. 4종은 이미 만들어 두었습니다.
+- 화면의 🧊 3D 버튼을 누르면 `web/js/pet3d_rig.js` 가 몸 상태 값으로 뼈를 움직입니다. 꼬리는 `tail_wag_speed` 만큼 흔들고, 귀는 `ear_perk` 가 낮으면 눕고, 가슴은 `breathing_rate_bpm` 속도로 숨쉽니다. 감정·행동 지문·마우스 시선도 그대로 반영됩니다.
+- 새 3D 모델을 넣었다면 뼈대를 다시 붙입니다 (scipy 필요):
+```powershell
+.\.venv\Scripts\python.exe -m pip install scipy
+.\.venv\Scripts\python.exe tools\autorig_glb.py --all --preview
+```
+- `img2glb_intel.py` 로 만든 모델은 얼굴이 -z 쪽을 봅니다(기본값). 다른 도구로 만든 모델이 뒤돌아 보이면 `--facing +z` 로 다시 붙이세요.
+- 한계: 손을 허리에 붙인 팔은 몸통과 이어져 있어 뼈대를 붙이지 않습니다(호랑이·고양이는 한 팔, 여우는 머리카락에 가려 팔 없음). 손가락·입 모양은 없습니다.
+
 ## 4. v0.2 이후 발전 과제 (고민 노트)
 
 > v0.1은 **로컬 오프라인 홀로 펫 구조 검증 및 4종 초안 배포**에 초점을 두었습니다. 아래 항목들은 다음 단계에서 점진적으로 고도화할 예정입니다.

@@ -214,6 +214,7 @@
 </div>
 <script src="/vendor/three.min.js"></script>
 <script src="/vendor/GLTFLoader.js"></script>
+<script src="/js/pet3d_rig.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 let S = null, emotion = "idle", speaking = false, layers = {};
@@ -1324,6 +1325,28 @@ window.addEventListener("mousemove", e => {
   _3dMouseY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
 });
 
+// 뼈대가 붙은 GLB(tools/autorig_glb.py 결과)면 뼈 단위로 움직이는 메쉬를 만든다
+function _buildSw3dRigMesh(gltf) {
+  if (!window.HoloRig) return null;
+  const src = HoloRig.fromGltf(gltf);
+  if (!src) return null;
+  const rig = HoloRig.prepare(src);
+  const n = rig.n, verts = new Float32Array(n * 8);
+  for (let i = 0; i < n; i++) {
+    verts[i * 8] = rig.rest[i * 3]; verts[i * 8 + 1] = rig.rest[i * 3 + 1]; verts[i * 8 + 2] = rig.rest[i * 3 + 2];
+    verts[i * 8 + 5] = Math.min(1, Math.pow(src.colors[i * 3], 0.75));
+    verts[i * 8 + 6] = Math.min(1, Math.pow(src.colors[i * 3 + 1], 0.75));
+    verts[i * 8 + 7] = Math.min(1, Math.pow(src.colors[i * 3 + 2], 0.75));
+  }
+  const tCount = src.tris.length / 3;
+  return {
+    verts, vCount: n, tris: src.tris, tCount, minY: rig.minY, h: rig.h, rig,
+    px: new Float32Array(n), py: new Float32Array(n), pz: new Float32Array(n), wp: new Float32Array(n * 3),
+    order: new Int32Array(tCount), tz: new Float32Array(tCount),
+    state: { spX: 0, spY: 0, spZ: 0, hdX: 0, hdY: 0, hdZ: 0, bobY: 0, zoom: 1.0 },
+  };
+}
+
 function _buildSw3dMesh(sceneObj) {
   const box = new THREE.Box3().setFromObject(sceneObj);
   const minY = box.min.y, h = Math.max(0.1, box.max.y - minY);
@@ -1368,6 +1391,7 @@ function _buildSw3dMesh(sceneObj) {
     px: new Float32Array(vOff),
     py: new Float32Array(vOff),
     pz: new Float32Array(vOff),
+    wp: new Float32Array(vOff * 3),
     order: new Int32Array(tris.length / 3),
     tz: new Float32Array(tris.length / 3),
     state: { spX: 0, spY: 0, spZ: 0, hdX: 0, hdY: 0, hdZ: 0, bobY: 0, zoom: 1.0 },
@@ -1430,11 +1454,20 @@ function _drawSw3dFrame() {
   const fov = Math.min(W, H) * 1.18 * st.zoom;
   const camZ = 3.15, camY = m.minY + m.h * 0.50;
   const cx = W * 0.5, cy = H * 0.52;
-  const v = m.verts, px = m.px, py = m.py, pz = m.pz;
+  const v = m.verts, px = m.px, py = m.py, pz = m.pz, wp = m.wp;
+  let skinned = null;
+  if (m.rig) {
+    const act = (_petAction.kind && nowMs < _petAction.until) ? { kind: _petAction.kind, dt: (nowMs - _petAction.start) * 0.001 } : null;
+    const pose = HoloRig.poseFor(m.rig, { t, spine: [st.spX, st.spY, st.spZ], head: [st.hdX, st.hdY, st.hdZ],
+      body: bodyState, speaking, action: act });
+    skinned = HoloRig.skin(m.rig, pose);
+  }
 
   for (let i = 0; i < m.vCount; i++) {
     const o = i * 8;
     let x = v[o], y = v[o + 1], z = v[o + 2];
+    if (skinned) { x = skinned[i * 3]; y = skinned[i * 3 + 1]; z = skinned[i * 3 + 2]; }
+    else {
     const wSp = v[o + 3], wHd = v[o + 4];
     if (wSp > 0.001 || wHd > 0.001) {
       const ws = wSp + wHd;
@@ -1451,7 +1484,9 @@ function _drawSw3dFrame() {
       let rx3 = rx * cHY + rz2 * sHY, rz3 = -rx * sHY + rz2 * cHY;
       x = x + (rx3 - x) * wHd; y = y + (ry2 + pivHdY - y) * wHd; z = z + (rz3 - z) * wHd;
     }
+    }
     y += st.bobY;
+    wp[i * 3] = x; wp[i * 3 + 1] = y; wp[i * 3 + 2] = z;
     const dz = camZ - z;
     const inv = fov / Math.max(0.4, dz);
     px[i] = cx + x * inv;
@@ -1477,8 +1512,9 @@ function _drawSw3dFrame() {
     const a = tris[f * 3], b = tris[f * 3 + 1], c = tris[f * 3 + 2];
     const oa = a * 8, ob = b * 8, oc = c * 8;
     // 간단한 법선 조명 (입체감)
-    const ux = v[ob] - v[oa], uy = v[ob + 1] - v[oa + 1], uz = v[ob + 2] - v[oa + 2];
-    const vx = v[oc] - v[oa], vy = v[oc + 1] - v[oa + 1], vz = v[oc + 2] - v[oa + 2];
+    const a3 = a * 3, b3 = b * 3, c3 = c * 3;
+    const ux = wp[b3] - wp[a3], uy = wp[b3 + 1] - wp[a3 + 1], uz = wp[b3 + 2] - wp[a3 + 2];
+    const vx = wp[c3] - wp[a3], vy = wp[c3 + 1] - wp[a3 + 1], vz = wp[c3 + 2] - wp[a3 + 2];
     const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
     const nl = Math.hypot(nx, ny, nz) || 1;
     const lit = 0.62 + 0.45 * Math.max(0, (nx * 0.28 + ny * 0.45 + nz * 0.85) / nl);
@@ -1508,10 +1544,12 @@ function _load3dModel(url, charKey) {
   _3dLoadedChar = charKey;
   _sw3d = null;
   const loader = new THREE.GLTFLoader();
-  const petUrl = (S && S.model_3d_pet) || url;
+  const petUrl = (S && (S.model_3d_rig || S.model_3d_pet)) || url;
   loader.load(petUrl + "?t=" + Date.now(), gltf => {
-    _sw3d = _buildSw3dMesh(gltf.scene);
-    console.log("[3D] SW3D_LOADED faces=" + _sw3d.tCount);
+    let rigMesh = null;
+    try { rigMesh = _buildSw3dRigMesh(gltf); } catch (e) { console.warn("[3D] RIG_SKIP", e); }
+    _sw3d = rigMesh || _buildSw3dMesh(gltf.scene);
+    console.log("[3D] SW3D_LOADED faces=" + _sw3d.tCount + (rigMesh ? " bones=" + rigMesh.rig.bones.length : " (뼈대 없음)"));
     if (_3dOn && !_sw3dRaf) { _sw3dRaf = true; requestAnimationFrame(_drawSw3dFrame); }
   }, undefined, err => console.error("[3D] GLB_ERR", err));
 }

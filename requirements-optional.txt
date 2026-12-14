@@ -3,3 +3,5 @@
 anthropic>=0.40
 # 테스트
 pytest>=8.0
+# 3D 자동 뼈대 붙이기 (tools/autorig_glb.py, numpy·pillow 와 함께)
+scipy>=1.10

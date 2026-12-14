@@ -140,6 +140,12 @@ def main() -> int:
         if st.get("has_3d"):
             code, body = get(f"http://127.0.0.1:{WEB_PORT}{st['model_3d_pet']}")
             check("캐릭터 3D 모델 파일", code == 200 and body[:4] == b"glTF", f"{len(body)//1024} KB")
+            code, body = get(f"http://127.0.0.1:{WEB_PORT}/js/pet3d_rig.js")
+            check("3D 뼈대 애니메이션 스크립트", code == 200 and b"HoloRig" in body)
+            if st.get("model_3d_rig"):
+                code, body = get(f"http://127.0.0.1:{WEB_PORT}{st['model_3d_rig']}")
+                check("뼈대 붙은 3D 모델", code == 200 and body[:4] == b"glTF" and b'"skins"' in body[:20000],
+                      f"{len(body)//1024} KB")
 
         lb = ROOT / "lorebooks" / f"{a.char}.json"
         n = len(json.loads(lb.read_text(encoding="utf-8")).get("entries", [])) if lb.exists() else 0

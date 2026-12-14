@@ -129,3 +129,27 @@ def test_check_character_all_bundled_pass():
         assert ok, "\n".join(lines)
     ok, _ = cc.check("no_such_character_xyz")
     assert not ok
+
+
+def test_rigged_glbs_have_skin_and_valid_weights():
+    """tools/autorig_glb.py 결과: 뼈대·가중치가 들어 있고 가중치 합이 1."""
+    import pytest
+    pytest.importorskip("scipy")
+    import autorig_glb as ar
+    import numpy as np
+    keys = [p.parent.name for p in sorted((ROOT / "images").glob("*/model_pet_rigged.glb"))]
+    assert keys, "뼈대 붙은 모델이 없음 (python tools/autorig_glb.py --all)"
+    for k in keys:
+        d = ROOT / "images" / k
+        info = json.loads((d / "rig.json").read_text(encoding="utf-8"))
+        names = [b if isinstance(b, str) else b["name"] for b in info["bones"]]
+        for need in ("root", "hips", "spine", "chest", "neck", "head"):
+            assert need in names, (k, need)
+        assert info["facing"] in ("+z", "-z")
+        g, b = ar.read_glb_raw(d / "model_pet_rigged.glb")
+        assert g["skins"] and len(g["skins"][0]["joints"]) == len(names)
+        prim = g["meshes"][0]["primitives"][0]["attributes"]
+        w = ar.accessor(g, b, prim["WEIGHTS_0"])
+        j = ar.accessor(g, b, prim["JOINTS_0"])
+        assert np.allclose(w.sum(1), 1.0, atol=1e-3), k
+        assert int(j.max()) < len(names), k

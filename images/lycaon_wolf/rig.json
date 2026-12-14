@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "height": 1.7999999523162842,
+  "neck_ny": 0.865,
+  "facing": "-z",
+  "bones": [
+    "root",
+    "hips",
+    "spine",
+    "chest",
+    "neck",
+    "head",
+    "ear_R",
+    "ear_L",
+    "tail_1",
+    "tail_2",
+    "tail_3",
+    "tail_4",
+    "upperarm_L",
+    "lowerarm_L",
+    "upperarm_R",
+    "lowerarm_R"
+  ],
+  "tail": true,
+  "ears": 2,
+  "arms": [
+    "L",
+    "R"
+  ]
+}
