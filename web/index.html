@@ -939,6 +939,7 @@ async function send() {
         if (ev.t === "token") { full += ev.v; setMsg(d, full); $("log").scrollTop = 1e9; if (typeof triggerPetAction === "function" && ev.v.includes("*")) triggerPetAction(full); }
         else if (ev.t === "audio") playWav(ev.b64);
         else if (ev.t === "emotion") setEmotion(ev.v);
+        else if (ev.t === "body") applyBody(ev.v);
         else if (ev.t === "stage") applyStageCue(ev.v);
         else if (ev.t === "error") {
           addMsg("sys", ev.v);
@@ -979,6 +980,7 @@ function speakWithBrowser(text) {
 
 async function loadState(st) {
   S = st || await (await fetch("/api/state")).json();
+  if (S.body) applyBody(S.body);
   $("charSel").innerHTML = S.chars.map(c => `<option value="${c}" ${c === S.char ? "selected" : ""}>${c}</option>`).join("");
   $("backendSel").value = S.backend;
   if ($("ttsEngineSel") && Array.isArray(S.tts_engines) && S.tts_engines.length) {
@@ -1216,6 +1218,9 @@ let _3dOn = false, _2dVidOn = false;
 let _3dMouseX = 0, _3dMouseY = 0, _3dLoadedChar = "";
 let _sw3d = null, _sw3dRaf = false, _sw3dT0 = performance.now();
 let _petAction = { kind: "", until: 0, start: 0 };
+// 서버 몸 상태 엔진(livechat/body.py)이 보내는 꼬리·귀·호흡 값
+let bodyState = { tail_wag_speed: 0.2, ear_perk: 0.5, breathing_rate_bpm: 14 };
+function applyBody(p) { if (p && p.body_triggers) bodyState = { ...bodyState, ...p.body_triggers }; }
 let _a2d = { tx: 0, ty: 0, rot: 0, sx: 1, sy: 1, skx: 0 };
 
 function _apply2dActionMotion(now, talkingNow) {
@@ -1223,9 +1228,11 @@ function _apply2dActionMotion(now, talkingNow) {
   const ch = $("char");
   if (!ch) return;
   const t = now * 0.001;
-  // 기본 Live2D풍 미세 호흡 + 시선 기울기
-  let tx = 0, ty = Math.sin(t * 2.1) * 2.2, rot = Math.sin(t * 1.15) * 0.6;
-  let sx = 1.0, sy = 1.0 + Math.sin(t * 2.1) * 0.007, skx = Math.sin(t * 1.15) * 0.4;
+  // 기본 Live2D풍 미세 호흡 + 시선 기울기 (호흡 속도·흔들림은 몸 상태 값으로)
+  const bw = (bodyState.breathing_rate_bpm || 14) / 60 * 6.2832;
+  const wag = 0.6 + (bodyState.tail_wag_speed || 0) * 1.2;
+  let tx = 0, ty = Math.sin(t * bw) * 2.2 - ((bodyState.ear_perk || 0.5) - 0.5) * 6, rot = Math.sin(t * 1.15 * wag) * 0.6 * wag;
+  let sx = 1.0, sy = 1.0 + Math.sin(t * bw) * 0.007, skx = Math.sin(t * 1.15 * wag) * 0.4 * wag;
   if (emotion === "smile") { ty -= Math.abs(Math.sin(t * 4.8)) * 5.0; rot += Math.sin(t * 3.6) * 2.2; }
   else if (emotion === "tease") { rot += Math.sin(t * 2.8) * 2.6; skx += Math.sin(t * 2.8) * 1.4; }
   else if (emotion === "pout") { tx -= 6; rot -= 2.8; }

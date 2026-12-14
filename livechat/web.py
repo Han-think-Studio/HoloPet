@@ -473,7 +473,8 @@ def state():
             "model_3d": f"/img/{bot.char.key}/model.glb",
             "model_3d_pet": f"/img/{bot.char.key}/model_pet.glb" if (ROOT / "images" / bot.char.key / "model_pet.glb").is_file() else f"/img/{bot.char.key}/model.glb",
             "motions_3d": motions_3d,
-            "motions_2d": motions_2d}
+            "motions_2d": motions_2d,
+            "body": bot.body.payload()}
 
 
 @app.get("/api/records")
@@ -598,6 +599,7 @@ async def chat(req: Request):
                 emo = bot.last_emotion or guess_emotion(reply)
                 if not _emo_sent["v"]:
                     q.put({"t": "emotion", "v": emo})
+                q.put({"t": "body", "v": bot.body.update(emo, reply)})
                 stage_cue = guess_stage(text, reply)
                 if stage_cue:
                     q.put({"t": "stage", "v": stage_cue})

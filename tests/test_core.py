@@ -103,3 +103,18 @@ def test_extract_retries_when_format_is_wrong(tmp_path):
 def test_remember_command():
     assert REMEMBER_RE.match("기억해: 나는 고양이를 키워").group(1) == "나는 고양이를 키워"
     assert REMEMBER_RE.match("오늘 뭐 기억해?") is None
+
+
+def test_body_state_rules_and_smoothing():
+    from livechat.body import BodyState, target_from
+    t, e, b = target_from("smile", "*꼬리를 살랑 흔든다.* 안녕")
+    assert t > 0.9 and e >= 0.7
+    t2, e2, b2 = target_from("pout", "*귀가 축 처진다.*")
+    assert t2 < 0.1 and e2 < 0.1
+    bs = BodyState("luna_fox")
+    p = bs.update("surprise", "*깜짝 놀라 귀를 쫑긋 세운다*")
+    bt = p["body_triggers"]
+    assert 0.5 < bt["ear_perk"] <= 1.0          # 보간이라 목표(1.0)까지 한 번에 가진 않음
+    assert 14 < bt["breathing_rate_bpm"] <= 30
+    assert p["protocol_version"] == "1.0" and p["lamport"] == 1
+    assert set(p["emotion_weights"]) == {"affection", "excitement", "calm"}

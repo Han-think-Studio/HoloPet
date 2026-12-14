@@ -156,6 +156,10 @@ def main() -> int:
             emo = [e.get("v") for e in evs if e.get("t") == "emotion"]
             check("대화 스트리밍 (글자 조각)", bool(toks) and not errs, (toks[:40] + "…") if toks else "; ".join(map(str, errs)))
             check("감정 태그 → 표정", bool(emo), ", ".join(map(str, emo)))
+            body = [e.get("v") for e in evs if e.get("t") == "body"]
+            bt = (body[-1] or {}).get("body_triggers", {}) if body else {}
+            check("몸 상태 신호 (꼬리·귀·호흡)", {"tail_wag_speed", "ear_perk", "breathing_rate_bpm"} <= set(bt),
+                  ", ".join(f"{k}={v}" for k, v in bt.items()))
             check("응답 끝 신호", any(e.get("t") == "done" for e in evs))
 
         # ---- 레코드 장기기억 ----

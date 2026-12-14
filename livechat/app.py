@@ -5,6 +5,7 @@ import sys
 import time
 from pathlib import Path
 
+from .body import BodyState
 from .character import Character, find_character
 from .filters import cut_user_impersonation, for_tts, hangul_ratio, strip_name_prefix
 from .llm import LLMError, LMStudioClient, prepare_messages
@@ -106,6 +107,7 @@ class Bot:
         if not rec_root.is_absolute():
             rec_root = ROOT / rec_root
         self.records = RecordStore(rec_root / self.char.key, enabled=rc.get("enabled", m.get("save", True)))
+        self.body = BodyState(self.char.key)
         if self.tts:
             self.tts.close()
         self.tts = make_tts(self.cfg["tts"]["engine"] if self.tts_enabled else "none", self.char.tts, self.cfg["tts"])
