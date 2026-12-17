@@ -57,6 +57,9 @@ The app itself will stay free. Sponsors may get early access to new skin packs.
 
 ## License
 
-The license is being chosen; until a `LICENSE` file is added, all rights are reserved. Third-party parts and their licenses: [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md).
+- Code: [GNU AGPL-3.0](LICENSE). If you change HoloPet and share it, or run it as an online service, you must share your changed source under the same license.
+- Character art and data (`images/`, `characters/`, `lorebooks/`, `voices/`): [CC BY-NC 4.0](LICENSE-ASSETS.md). Free for non-commercial use with credit.
+- Skin packs keep their own license in their `skin.json`.
+- Third-party parts and their licenses: [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md).
 
 한국어 문서: [docs/README.ko.md](docs/README.ko.md)
